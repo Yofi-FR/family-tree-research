@@ -19,6 +19,7 @@
 - **Has the record a scan link? Read the scan first.** The index gives names; the hard link (age, partner, a parent as witness or giving consent) is often only on the scan. Read the whole record, not just the search snippet: machine-read text is messy (see sources.md).
 - **The scan you read goes on the person.** A record you read on a scan is shown, not only cited: see "Source images" below.
 - A found record only fits if at least two of these three match: name (including spelling variants), age/year (±3 years), place or region. Plus: the parents in the record must fit what's already known (e.g. the partner).
+- **Look for a namesake before *certain*.** Villages were full of people with the same name and about the same age, often cousins named after the same grandparent. Before a link becomes *certain*, search the same place and the parishes around it for a second person of that name, born within about 5 years. Say what you found in the `note` ("the only Jan Bakker baptised in Ede between 1738 and 1748"). Found one? Then something must rule them out (a burial as a child, another partner, another trade); until then the link is at most *probable*.
 - **Two candidates** that both fit? Don't choose. Note both in `reports/questions.md` and look for a record that settles it (marriage, death with partner's name, witnesses).
 - Data from an imported GEDCOM is a hypothesis, not proof. Confirm it with a source before calling it *certain*.
 - Don't take anything from other people's online trees as proof. They're only a lead: find the record behind it.
@@ -63,6 +64,7 @@ A reader believes a link much sooner when they can see the old record itself. So
 4. **Crop to the entry** when the page holds many (a church book page with ten baptisms): the entry plus the page heading or folio number, with a little margin, at least ~1000 px wide so it stays readable on a phone (`scans.py crop`, or Pillow). A civil record that fills the page stays whole. Keep the full page in `scans/` too when you crop, but link only the crop.
 5. **Name and link it.** File name `year – kind – place – who (archive, inventory, page).jpg` in `scans/`; one row per person in `data/media.csv` (type `scan`, a title saying what it is: "Marriage Leiden 1802: Jan Bakker and Maartje Hijg", and `added`). Link it to **everyone in the tree the record names**: a marriage record goes on the bride, the groom and their parents; a baptism on the child and the parents.
 6. **No scan online?** That never stops the person going in. Write in the work log where you looked, and put a concrete request in `reports/questions.md` ("Gelders Archief, baptisms Ede 1764, Hendrik son of Gerrit: a screenshot of the entry"), so the user can fetch it in one go later.
+7. **Not scanned at all, or only on request?** Then the archive itself can often help. Find out who holds the record (archive, collection, inventory number), where requests go (a form or an email address) and what it costs, and write the request for the user in the archive's own language: who you are looking for, which record, place and date, the inventory number, and a request for a scan or photo. Put it in your last message and in `reports/questions.md`. The user sends it; you never send it yourself. Small archives, parishes and town halls often answer within a few weeks.
 
 In the round report, say how many people got a source image and how many are still without one; `make_viewer_data.py` prints the count of direct ancestors born before 1900 with a source but no image, youngest first. Filling those in afterwards works the same way, generation by generation from young to old, starting with the archives that give scans by script.
 
@@ -76,6 +78,7 @@ In the round report, say how many people got a source image and how many are sti
 ## Names
 
 - Spelling variants are normal (Waalberg/Walberg/Wahlberg; Jansen/Janssen/Janse; Smith/Smyth). Search with variants and wildcards.
+- The same person appears under translated first names: Catholic registers write Latin (Joannes = Jan, Wilhelmus = Willem, Maria Elisabetha), and in border regions or after a change of rule the same name is written in another language (Jan, Johann, Jean). Search under each form.
 - Patronymics (in the Netherlands until ~1811, longer in Friesland and Scandinavia): "Jan Pietersz" = Jan, son of Pieter. A surname can change every generation. In Sweden and Norway: -son/-dotter, -sen/-datter.
 - In Dutch and Belgian records women appear under their own birth name. In English-speaking records, look for both maiden and married name.
 - Children were often named after grandparents (first son after the father's father, first daughter after the mother's mother): a useful hint, not proof.
@@ -99,6 +102,21 @@ When the user lets you work on your own for a long time ("search as far as you c
 3. **Check every find yourself.** The main session fetches the key record of every proposal (and its scan where there is one) and checks it against the rules above. Only then does it go into a round file. Downgrade a status when the hard link is missing; leave doubts out.
 4. **Next wave.** Rebuild, then repeat from step 1 for the parents just found, until no wave finds anything or the time is up.
 5. **Summary report.** One report for the user: the count at the start and at the end (people, direct ancestors, oldest ancestor), the best finds, what was left out and why, and a link to the helpers' full reports.
+
+## Stuck on one person (a brick wall)
+
+Searching wide stops working when a line ends at someone whose parents no record names. More searching of the same kind won't help; one person and a narrow question will. Do this when a gap has survived two rounds, or when the user asks about one ancestor.
+
+1. **One person or one couple, one question.** Not "find the parents" but "which Jan Bakker married Maartje Hijg in Leiden in 1802: the one baptised in Katwijk in 1776 or the one from Rijnsburg?". A contradiction from `reports/questions.md` is often the best question to start with.
+2. **Lay out what there is.** Every record of this person in the tree and the work log, in order of time, with what each says about age, birthplace, trade and religion. Where two records disagree, that is a lead.
+3. **Read the work log first**, so you don't repeat a search that found nothing. Then look where nobody looked yet:
+   - **The people around them.** Brothers and sisters (their marriage and death records name the same parents, sometimes more fully), witnesses and godparents (often an uncle, aunt or grandparent), the neighbours in a population register.
+   - **Other kinds of records.** Notarial deeds (wills, estate divisions, marriage contracts), guardianship and orphan-chamber records, militia and army registers, tax and land registers, citizenship and church membership books, court records, newspapers.
+   - **Other places.** The parishes around it, the place a record names as birthplace, and the archive of the state that ruled there at the time.
+   - **Other spellings and forms of the name** (see "Names").
+4. **With helpers:** give each helper one of these directions for this one person, not a group of people. The brief names the question, what is known, and what was already searched.
+5. **Close it off.** Write the outcome in the work log, also when nothing came of it: what was searched, what it ruled out, and which record could still settle it (and where it is). If only a record that isn't online can settle it, write the request to the archive (see "Source images", step 7).
+6. **DNA** can help where the paper ends, usually for the last 5 to 7 generations. Only bring it up if the user wants to: a test of the oldest living relative on that line reaches furthest back, and a Y-DNA test of a man in the direct male line follows the surname. It gives matches with distant relatives, not names of ancestors; the records still have to make the link.
 
 ## Asking the user for help
 
