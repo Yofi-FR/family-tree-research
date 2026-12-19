@@ -92,7 +92,7 @@ A round = one generation (or ±10 people). The original GEDCOM in `source/` is n
 1. Write what you found as one round file: `rounds/<number>-<short name>.json` (Dutch: `rondes/`), with a title, the date and a source per step (format and steps in gedcom-tool.md). New people, parents, events, occupations, notes, other names, wrong links out (`drop_link` with a reason), duplicates merged, place names made uniform ("Place, Province, Country"). The scans of the records you used go to `scans/` and `data/media.csv` at the same time (see "Source images").
 2. Rebuild: `gedcom_tool.py rebuild <original> rounds source/tree.ged --csv data/relations.csv --rejected reports/rejected.md --media data/media.csv --lang <user language>`. It stops with the round and step if something doesn't fit; fix the round and run again. Look at what changed (a diff of `tree.ged`, or the list it prints): only what you meant?
 3. Build the viewer data and publish (see viewer.md).
-4. Add to `reports/new.md` (who, what, source) and regenerate the gaps (`gedcom_tool.py check`).
+4. Add to `reports/new.md` (who, what, source) and regenerate the gaps (`gedcom_tool.py check`). If the tree has a Mysteries page (`data/mysteries.json`, see viewer.md), update it: mark what this round solved, add a new real dead end.
 5. Short report to the user in plain words: "This round I found 6 new ancestors. Your oldest known ancestor is now … (born c. 1742 in …). I got stuck at …; could you have a look there?" Follow the agreement from onboarding step 4 on how independently you continue.
 
 ## A big round (overnight round)

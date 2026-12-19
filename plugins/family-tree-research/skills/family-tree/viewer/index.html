@@ -615,6 +615,35 @@ body.fsx-on{overflow:hidden}
 .kt-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font:500 14px Inter,system-ui,sans-serif;color:#3b2f27}.kt-leg span{display:inline-flex;align-items:center;gap:7px}
 .kt-leg i{width:12px;height:12px;border-radius:50%;flex:none}.kt-leg i.ring{border:2px dashed #7a6a58;width:10px;height:10px}.kt-leg em{font-style:normal;color:#8a7a68}
 @media(max-width:640px){.kt-map{height:min(520px,max(300px,52vh))}.kt-h p{font-size:14px}.kt-ctl{padding:12px}.kt-ticks span:nth-child(even){display:none}.kt-leg{font-size:13px}}
+/* ===== RAADSELS (Mysteries) */
+.rd{max-width:760px;margin:0 auto;padding:14px 14px 44px;color:var(--ink)}
+.rd-h{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.15;margin:4px 0 8px;color:var(--walnut)}
+.rd-i{font-size:15px;line-height:1.55;color:#5e5045;margin:0 0 22px;max-width:620px}
+.rd-m{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;background:#fffdf9;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(60,40,20,.05)}
+.rd-n{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1;color:var(--gold2);text-align:center;padding-top:2px}
+.rd-m h3{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.25;margin:0 0 8px;color:var(--walnut)}
+.rd-pp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.rd-p{all:unset;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;color:var(--walnut2);background:var(--parch2);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.rd-p span{font-weight:400;color:#8a7a6c;margin-left:4px}.rd-p:hover{border-color:#cdbb9f}
+.rd-t p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16.5px;line-height:1.6;margin:.5em 0;color:#2f241c}
+.rd-t a,.rd-k a,.rd-hl a,.rd-src a{color:#8a5a1c;text-decoration:underline;text-underline-offset:2px}
+.rd-k,.rd-hl{font-size:14px;line-height:1.5;border-radius:10px;padding:9px 12px;margin:10px 0 0}
+.rd-k{background:#f4ead9;color:#3b2a20}.rd-hl{background:#fbf1d8;border:1px solid #ecd49c;color:#3b2a20}
+.rd-k b,.rd-hl b{display:block;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#8a6a3a;margin-bottom:2px}
+.rd-src,.rd-u{font-size:12.5px;color:#8a7a6c;margin-top:8px;line-height:1.5}
+.rd-solved{margin:6px 0 26px}.rd-solved>summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;color:var(--walnut2);padding:8px 0}
+.rd-solved .rd-m{background:#faf7f1;box-shadow:none}.rd-solved .rd-n{color:#6f9a72;font-size:24px}
+.rd-s2{font-family:Fraunces,Georgia,serif;font-size:21px;margin:30px 0 4px;color:var(--walnut)}
+.rd-s2+p{font-size:14px;color:#7a7068;margin:0 0 10px}
+.rd-e{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.rd-e i{width:9px;height:9px;border-radius:50%}
+.rd-e b{font-weight:600}.rd-e .rd-y{color:#8a7a6c}.rd-e .rd-w{text-align:right;color:#7a7068;font-size:12.5px}.rd-e .rd-w.np{color:#8f8273;font-style:italic}
+.rd-e:hover{background:#faf5ec}
+.rd-more>summary{cursor:pointer;font-size:13.5px;color:var(--walnut2);padding:8px 6px}
+.rd-weak{font-size:13px;color:#6f6359}.rd-weak .lc-top>b{display:none}
+@media(max-width:560px){.rd-h{font-size:25px}.rd-m{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:14px 12px 12px 8px}.rd-n{font-size:26px}.rd-m h3{font-size:19px}.rd-e{grid-template-columns:9px minmax(0,1fr);gap:2px 10px}.rd-e i{align-self:start;margin-top:6px}.rd-e .rd-w{grid-column:2;text-align:left}}
+@media(max-width:560px){.modes .m-mys span{display:none}.modes .m-mys{padding:6px 8px}.modes .m-mys svg{width:19px;height:19px}
+  .modes .m-mys,.modes .m-tour{flex:0 0 auto}}
 /* ===== LIJST (List) */
 .ls{max-width:980px;margin:0 auto;padding:4px 0 30px}
 .ls-bar{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -944,7 +973,7 @@ circle.kt-d.tr-hl{stroke:#2a1e17;stroke-width:3.5;r:9px;animation:trDot 1.4s eas
   <div class="tools"><div class="langsw" id="langsw" role="group" aria-label="Language / Taal"><button type="button" data-l="en" lang="en" title="English">EN</button><button type="button" data-l="nl" lang="nl" title="Nederlands">NL</button></div>
     <button type="button" class="btn sbtn" data-variant="outline" id="searchBtn" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span data-t="search"></span><kbd class="kbd">/</kbd></button></div></div>
   <div class="bar">
-    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-map" id="mapBtn" data-v="kaart" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-t="v_kaart"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button><button type="button" class="mode m-tour" id="tourBtn" aria-pressed="false" data-t-title="tr_btn_t" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg><span data-t="tr_btn"></span></button></div>
+    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-map" id="mapBtn" data-v="kaart" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-t="v_kaart"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button><button type="button" class="mode m-mys" id="mysBtn" data-v="raadsels" aria-pressed="false" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span data-t="rd_btn"></span></button><button type="button" class="mode m-tour" id="tourBtn" aria-pressed="false" data-t-title="tr_btn_t" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg><span data-t="tr_btn"></span></button></div>
     <div class="tabs" id="tabs"><nav role="tablist" aria-orientation="horizontal" data-t-aria="tabs">
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
@@ -3865,6 +3894,54 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
   requestAnimationFrame(drawBase);setTimeout(()=>{if(!prj)drawBase()},60);
   return w}
 
+/* ===== RAADSELS (Mysteries, view `raadsels`, mode #mysBtn, only when data.json has `raadsels`; #raadsels / #mysteries opens it).
+   The biggest open questions of the research, written for the family: per mystery a title, the story of what we know and don't (`tekst`,
+   paragraphs split by a blank line, links allowed), the people (`personen`: ids, a tap opens their card), what would settle it
+   (`sleutel`), how the family can help (`hulp`), sources and the date; solved ones (`status` "opgelost", with `uitkomst`) fold away below.
+   Then, made by the viewer for the current start person: where each line ends now (rdEnds: the ancestors with a missing parent,
+   oldest generation first; closed gaps say so) and the weakest links (lcTopHtml). Texts rd_*. */
+function rdList(){return (D&&Array.isArray(D.raadsels)?D.raadsels:[]).filter(r=>r&&(r.titel||r.tekst))}
+function rdHash(h){return /^(mysteries|mysterien)$/i.test(h)?"raadsels":h}
+function rdParas(t){return String(t||"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)}
+function rdDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return d||"";try{return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(LANG==="nl"?"nl-NL":"en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
+function rdEnds(root){const st=ancestorStats(root),out=[];
+  st.gen.forEach((g,i)=>{const p=P[i];if(p.f<0||p.m<0)out.push({i,g,mf:p.f<0,mm:p.m<0})});
+  return out.sort((a,b)=>b.g-a.g||(P[a.i].by||9999)-(P[b.i].by||9999))}
+function rdEndHtml(e,root){const p=P[e.i],pth=e.i===root?null:pathTo(root,e.i),code=pth?codeOf(pth):"",col=code.length>=2?LINE_COL[code.slice(0,2)]:"#2a2622";
+  const nf=e.mf&&npOf(e.i,"f"),nm=e.mm&&npOf(e.i,"m"),open=[e.mf&&!nf?"f":"",e.mm&&!nm?"m":""].filter(Boolean);
+  const w=open.length===2?_t("rd_m2"):open[0]==="f"?_t("rd_mf"):open[0]==="m"?_t("rd_mm"):"",np=[nf?_t("np_f"):"",nm?_t("np_m"):""].filter(Boolean).join(" · ");
+  const rel=e.g?genName(e.g,{sing:true}):_t("rel_start");
+  return `<button type="button" class="rd-e" data-i="${e.i}"><i style="background:${col}"></i><span><b>${slEsc(p.n)}</b> <span class="rd-y">${slEsc(yrs(p))}${p.bplac?" · "+slEsc(String(p.bplac).split(",")[0].trim()):""}</span><br><span class="rd-y">${slEsc(rel)}</span></span><span class="rd-w${!w&&np?" np":""}">${slEsc([w,np].filter(Boolean).join(" · "))}</span></button>`}
+function rdPeopleHtml(r){const ids=(r.personen||[]).map(ixOf).filter(i=>i>=0);
+  return ids.length?`<div class="rd-pp">${ids.map(i=>`<button type="button" class="rd-p" data-i="${i}">${slEsc(P[i].n)}<span>${slEsc(yrs(P[i]))}</span></button>`).join("")}</div>`:""}
+function rdSrcHtml(r){const b=(Array.isArray(r.bronnen)?r.bronnen:[]).filter(x=>Array.isArray(x)&&(x[0]||x[1]));
+  return b.length?`<div class="rd-src">${_t("rd_src")} ${b.map(x=>x[1]?`<a href="${slEsc(x[1])}" target="_blank" rel="noopener">${slEsc(x[0]||x[1])}</a>`:slEsc(x[0])).join(" · ")}</div>`:""}
+function rdCardHtml(r,k,solved){
+  return `<article class="rd-m"><div class="rd-n" aria-hidden="true">${solved?"✓":k}</div><div><h3>${slEsc(r.titel||"")}</h3>${rdPeopleHtml(r)}
+    <div class="rd-t">${rdParas(solved&&r.uitkomst?r.uitkomst:r.tekst).map(x=>`<p>${slLink(x).replace(/\n/g,"<br>")}</p>`).join("")}</div>
+    ${!solved&&r.sleutel?`<div class="rd-k"><b>${_t("rd_key")}</b>${slLink(r.sleutel)}</div>`:""}
+    ${!solved&&r.hulp?`<div class="rd-hl"><b>${_t("rd_help")}</b>${slLink(r.hulp)}</div>`:""}
+    ${rdSrcHtml(r)}${r.bijgewerkt?`<div class="rd-u">${_t(solved?"rd_done":"rd_upd",{d:slEsc(rdDate(r.bijgewerkt))})}</div>`:""}</div></article>`}
+function drawRaadsels(){const w=document.createElement("div");w.className="rd";const root=state.root,nm=firstName(P[root]);
+  const all=rdList(),open=all.filter(r=>r.status!=="opgelost"),done=all.filter(r=>r.status==="opgelost");
+  const ends=rdEnds(root),E=12,weak=lcTopHtml(root,5);
+  w.innerHTML=`<h2 class="rd-h">${_t("rd_t")}</h2><p class="rd-i">${slEsc(_t("rd_i",{name:nm}))}</p>
+    ${open.map((r,k)=>rdCardHtml(r,k+1,false)).join("")}
+    ${done.length?`<details class="rd-solved"${open.length?"":" open"}><summary>${_t("rd_solved",{n:done.length})}</summary>${done.map(r=>rdCardHtml(r,0,true)).join("")}</details>`:""}
+    ${ends.length?`<h3 class="rd-s2">${_t("rd_ends")}</h3><p>${slEsc(_t("rd_ends_i",{name:nm}))}</p>${ends.slice(0,E).map(e=>rdEndHtml(e,root)).join("")}
+      ${ends.length>E?`<details class="rd-more"><summary>${_t("rd_more",{n:ends.length-E})}</summary>${ends.slice(E).map(e=>rdEndHtml(e,root)).join("")}</details>`:""}`:""}
+    ${weak?`<h3 class="rd-s2">${_t("rd_weak")}</h3><p>${slEsc(_t("rd_weak_i",{name:nm}))}</p><div class="rd-weak">${weak}</div>`:""}`;
+  w.addEventListener("click",e=>{const b=e.target.closest(".rd-p,.rd-e");if(b)personSheet(+b.dataset.i)});lcTopWire(w);
+  w.querySelectorAll("[data-i]").forEach(b=>liveTag(b,+b.dataset.i));return w}
+Object.assign(I18N.nl,{rd_btn:"Raadsels",rd_t:"De grootste raadsels",rd_i:"Wat we nog niet weten over de familie van {name}. Weet jij meer, of heb je oude papieren, brieven of foto's? Dan kun je helpen.",
+  rd_key:"Wat het zou oplossen",rd_help:"Kun jij helpen?",rd_src:"Bronnen:",rd_upd:"Bijgewerkt op {d}",rd_done:"Opgelost op {d}",rd_solved:"Opgelost ({n})",
+  rd_ends:"Waar elke lijn nu ophoudt",rd_ends_i:"De voorouders van {name} van wie we een ouder nog niet kennen, de oudste eerst.",rd_m2:"ouders nog niet gevonden",rd_mf:"vader nog niet gevonden",rd_mm:"moeder nog niet gevonden",
+  rd_more:"Nog {n} anderen",rd_weak:"De zwakste schakels",rd_weak_i:"Hier is de lijn naar {name} het minst zeker. Een akte die deze schakels bevestigt, helpt het meest."});
+Object.assign(I18N.en,{rd_btn:"Mysteries",rd_t:"The biggest mysteries",rd_i:"What we don't know yet about {name}'s family. Do you know more, or do you have old papers, letters or photos? Then you can help.",
+  rd_key:"What would settle it",rd_help:"Can you help?",rd_src:"Sources:",rd_upd:"Updated {d}",rd_done:"Solved {d}",rd_solved:"Solved ({n})",
+  rd_ends:"Where each line ends now",rd_ends_i:"{name}'s ancestors with a parent we don't know yet, the oldest first.",rd_m2:"parents not found yet",rd_mf:"father not found yet",rd_mm:"mother not found yet",
+  rd_more:"{n} more",rd_weak:"The weakest links",rd_weak_i:"This is where the line to {name} is least certain. A record that confirms these links helps most."});
+
 /* ===== LIJST (List): everyone in the tree, to search and sort by name, when they were added or last changed.
    data.json `toegevoegd` / `gewijzigd` = [when, kind, text, order]: kind r = research round (order = round*100000+step),
    v = own story, m = photo or document (text = its title), g = the program that made the GEDCOM. Nothing = in the original tree. */
@@ -4399,7 +4476,7 @@ function trWire(){const take=e=>{if(!TOUR||!TOUR.on||TOUR.paused||TOUR.ended)ret
     else if(/^(ArrowUp|ArrowDown|PageUp|PageDown|ArrowLeft|ArrowRight)$/.test(e.key))trPause()},true);
   addEventListener("resize",trPad);
   $("tourBtn").onclick=()=>TOUR&&TOUR.on?trClose():trStart(0)}
-const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","netwerk","kaart","lijst"];
+const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","netwerk","kaart","lijst","raadsels"];
 /* views that were removed (Line, Timeline): old links, history and saved choices open Family */
 const VIEW_GONE={stamlijn:"familie",tijdlijn:"familie"};
 /* ===== LIJN: "In the tree" in Story's route bar shows the Story trail (state.vh.path) in every tree view; the rest dims (ln-dim).
@@ -4445,9 +4522,9 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
   if(treeFsOn()&&state.view!=="familie"&&state.view!=="nazaten"&&state.view!=="netwerk"){$("stage").classList.remove("fsx");document.body.classList.remove("fsx-on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-  if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];if(state.lastTree==="kaart")state.lastTree="familie";
+  if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];if(state.lastTree==="kaart"||state.lastTree==="raadsels")state.lastTree="familie";if(state.view==="raadsels"&&!rdList().length)state.view="familie";
   const v=state.view;
-  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v||b.dataset.v==="familie"&&v==="nazaten"?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart")state.lastTree=v;if(v==="familie"||v==="nazaten")state.famLast=v;
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v||b.dataset.v==="familie"&&v==="nazaten"?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"&&v!=="raadsels"?"true":"false");$("mysBtn").hidden=!rdList().length;$("mysBtn").setAttribute("aria-pressed",v==="raadsels"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart"||v==="raadsels";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart"&&v!=="raadsels")state.lastTree=v;if(v==="familie"||v==="nazaten")state.famLast=v;
   document.querySelectorAll("#starts [data-p]").forEach(b=>b.dataset.variant=+b.dataset.p===state.root?"primary":"outline");
   const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
   const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")],["lijnzek",_t("c_zek_l",{name:firstName(P[state.root])})]];
@@ -4464,9 +4541,10 @@ function render(){
   const stage=$("stage");stage.innerHTML="";{const sh=$("slsheet");if(sh)sh.remove()}
   $("legend").style.display="";$("hint").textContent="";
   const noAnc=!parentsOf(state.root).length;
-  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"&&v!=="netwerk"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
+  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"&&v!=="netwerk"&&v!=="raadsels"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
+  if(v==="raadsels"){stage.appendChild(drawRaadsels());$("legend").style.display="none"}
   if(v==="nazaten"){stage.appendChild(drawNazaten());$("legend").style.display="none"}
   if(v==="kaart"){stage.appendChild(drawKaart());$("legend").style.display="none"}
   if(v==="netwerk"){stage.appendChild(drawNetwerk());$("legend").style.display="none"}
@@ -4507,7 +4585,7 @@ function langInit(){let l=null;try{l=new URLSearchParams(location.search).get("l
 document.querySelector("#stage #loading")&&($("loading").textContent=_t("loading"));
 fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(liveBoot).then(d=>{D=d;P=prepareData(d);idxBuild();langInit();
   if(!P.length){applyTexts();$("stage").innerHTML=`<div class="empty"><div class="et">${_t("emptyTitle")}</div><p>${_t("emptyPeople")}</p></div>`;return}
-  const h=location.hash.slice(1),budget=/^(kaartbudget|cardbudget)$/.test(h),linked=vhHashPerson(h);if(VIEWS.includes(h))state.view=h;
+  const h=rdHash(location.hash.slice(1)),budget=/^(kaartbudget|cardbudget)$/.test(h),linked=vhHashPerson(h);if(VIEWS.includes(h))state.view=h;
   const saved=startLoad();
   state.root=saved>=0?saved:META.perView[state.view]!=null&&P[META.perView[state.view]]?META.perView[state.view]:META.starts[0].persoon;
   applyTexts();initSearch();
@@ -4516,13 +4594,13 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.
   $("color").onchange=e=>{state.color=e.target.value;render()};
   $("ksSibs").onchange=e=>{state.ksSibs=e.target.checked;try{localStorage.setItem("ftrCosmosSibs",state.ksSibs?"1":"")}catch(_){}render()};
   try{state.ksSibs=localStorage.getItem("ftrCosmosSibs")==="1"}catch(_){}
-  document.querySelectorAll("#tabs button,#storyBtn,#listBtn,#mapBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v==="familie"&&state.famLast==="nazaten"?"nazaten":b.dataset.v; /* the Family tab keeps its ↑/↓ choice */lineFit(b.dataset.v==="familie");render()});
+  document.querySelectorAll("#tabs button,#storyBtn,#listBtn,#mapBtn,#mysBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v==="familie"&&state.famLast==="nazaten"?"nazaten":b.dataset.v; /* the Family tab keeps its ↑/↓ choice */lineFit(b.dataset.v==="familie");render()});
   $("swBtn").onclick=()=>swOpen(state.root);
   trWire();
   /* Family is one tab: ↑ Ancestors (view familie) or ↓ Descendants (view nazaten) */
   $("treeBtn").onclick=()=>{state.view=state.lastTree||"familie";lineFit(state.view==="familie");render()};
   addEventListener("popstate",navPop);
-  addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^(kaartbudget|cardbudget)$/.test(h)){swBudgetShow();return}const k=vhHashPerson(h);if(k>=0){vhOpen(k);return}if(VIEWS.includes(h)&&h!==state.view){state.view=h;render()}});
+  addEventListener("hashchange",()=>{const h=rdHash(location.hash.slice(1));if(/^(kaartbudget|cardbudget)$/.test(h)){swBudgetShow();return}const k=vhHashPerson(h);if(k>=0){vhOpen(k);return}if(VIEWS.includes(h)&&h!==state.view){state.view=h;render()}});
   if(linked>=0)vhOpen(linked);else render();if(budget)swBudgetShow();
   liveInit();
 }).catch(e=>{$("stage").innerHTML=`<div id="loading">${_t("loadError",{msg:slEsc(e.message)})}</div>`;console.error(e)});

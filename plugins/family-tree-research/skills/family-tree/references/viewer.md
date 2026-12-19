@@ -72,6 +72,28 @@ Writing rules: concrete and sensory (what did people see, do and fear), short, i
 
 The template text (written by the viewer for people without an own story) also gives ages: exact ages from full dates, and for the World Wars "he lived through the Second World War from age 3 to 8" (Netherlands: 10 May 1940 – 5 May 1945).
 
+## Mysteries (`data/mysteries.json`, Dutch `raadsels.json`)
+
+The viewer's **Mysteries** page ("Raadsels") lists the biggest open questions of the research, written for the family, so relatives can see where the work is stuck and what they could bring: a family bible, a letter, an old photo, a story grandma told. The mode button appears only when the file has mysteries; `#mysteries` or `#raadsels` at the end of the address opens the page. Below the mysteries the viewer adds, by itself, where each line of the start person ends now and the weakest links.
+
+Build it with `--mysteries data/mysteries.json` (settings key `"mysteries"`). Format, English or Dutch keys:
+
+```json
+{"mysteries": [
+  {"title": "Who was Anna's father?", "people": ["@I5@"],
+   "text": "What we know and what we don't, in plain words. A blank line starts a new paragraph.",
+   "settle": "Which record would settle it, and where it probably is.",
+   "help": "What the family could do: a question to ask, a paper or photo to look for.",
+   "updated": "2026-12-19", "sources": [{"text": "Baptism book Göteborg 1925, p. 41", "url": "https://…"}]},
+  {"title": "Was Griet Bakker Pieter's mother?", "status": "solved", "people": ["@I4@"],
+   "text": "…", "outcome": "No: she was his stepmother (population register Den Helder 1950).", "updated": "2026-11-23"}
+]}
+```
+
+Dutch keys: `raadsels`, `titel`, `personen`, `tekst`, `sleutel`, `hulp`, `status` (`opgelost`), `uitkomst`, `bijgewerkt`, `bronnen`. The order in the file is the order on the page: the biggest first.
+
+**When and how to write them.** Once the research has a few real dead ends, offer the page. Pick at most 5 to 7 open mysteries that matter to the family (a missing great-grandparent, a family story the records don't confirm, two candidates that can't be told apart, a closed gap), not every gap: the viewer lists those by itself. Write each one like a short story for someone who isn't a genealogist: what is known, what is odd, what is missing, warm and concrete, in the user's language, and only what the sources say. `help` asks for something a relative can really do. After every round, update the file: a solved mystery gets `"status": "solved"` and an `outcome` that says what settled it (it folds away under "Solved", which is good news worth showing); a new dead end may become a new mystery. Never put secrets about living people in it (see research.md, "Privacy"): the page is meant to be shared.
+
 ### Live (people appearing while you research)
 
 `make_viewer_data.py --live version.json` (settings key `"live"`) makes the viewer check `version.json` next to data.json and bring new people in as they arrive, with sparks, a note and a live bar while research goes on. It only helps where data.json is updated during research and a `version.json` is kept next to it (format in viewer/DATA-FORMAT.md, "Live"): the Workshop's own viewer does this by itself (`/viewer/`), a hosted site needs both uploaded after every confirmed find: `live.py version` makes version.json, and with `live-update.json` the Workshop runs the upload by itself (references/workshop.md, any host). Only people the running research added and that are not published yet are marked: after a full publish they are just part of the tree. The live bar has a **Follow live** button: the view then goes by itself to whoever is new or being researched (in Family it opens their branch), and pauses as soon as the reader scrolls or taps. A link with `?volg=1` (or `?follow=1`) opens the site with it on, handy to send someone who wants to watch along. Never for an artifact or the standalone file (they don't change while open).

@@ -1,0 +1,31 @@
+{
+  "_note": "Fictional example for the Mysteries page (references/viewer.md, \"Mysteries\").",
+  "mysteries": [
+    {
+      "title": "Who was Anna's father?",
+      "people": ["@I5@"],
+      "text": "Anna Lindqvist was born around 1925 in Göteborg, Sweden. Her baptism names only her mother; the space for the father is blank.\n\nIn the family it was said that her father was a sailor who never came back. That fits a port city like Göteborg, but no record names him.",
+      "settle": "A record that names him after all: a later recognition, a guardianship file, or a letter from Anna's mother.",
+      "help": "Did Anna ever talk about her father? Is there an old photo of a man in uniform, or a letter in Swedish, among her things?",
+      "updated": "2026-12-19",
+      "sources": [{"text": "Baptism book Göteborg Domkyrkoförsamling 1925, p. 41 (example)", "url": "https://example.org/goteborg/1925/41"}]
+    },
+    {
+      "title": "Where did the de Vries family live before Den Helder?",
+      "people": ["@I4@"],
+      "text": "Pieter de Vries was born in 1948 in Den Helder. His father Jan was a fisherman there, but where Jan's own parents came from is still unknown.",
+      "settle": "Jan's marriage record (around 1946) names his parents and where they were born.",
+      "help": "Who has the family bible, or Jan's marriage booklet (trouwboekje)?",
+      "updated": "2026-12-19"
+    },
+    {
+      "title": "Was Griet Bakker Pieter's mother?",
+      "status": "solved",
+      "people": ["@I4@"],
+      "text": "An online tree named Griet Bakker as Pieter's mother.",
+      "outcome": "No. The population register of Den Helder (1950) lists her as Jan's second wife: she was Pieter's stepmother. The link was taken out of the tree.",
+      "updated": "2026-11-23",
+      "sources": ["Population register Den Helder 1950, sheet 7 (example)"]
+    }
+  ]
+}

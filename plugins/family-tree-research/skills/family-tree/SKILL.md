@@ -168,6 +168,10 @@ Every story image belongs to one concrete moment in the story, and fits it in **
 
 Once the tree has something to tell (a few generations, a story or two, places on the map), offer a **Tour**: per start person, a voice tells the most remarkable stories while the viewer changes by itself between Fan, Map, Family with the line drawn, Story and Descendants. It plays without Claude, in the viewer the family gets. `scripts/tour.py candidates` lists what's remarkable; you pick and write 8 to 12 short stops in `data/tour.json`; `tour.py voice` gives them a voice (ElevenLabs, paid: always say the characters and the cost and get a yes first; or the Mac's own voice, free). All of it: `references/tour.md`.
 
+## Mysteries: where the family can help (optional)
+
+Once the research has a few real dead ends, offer a **Mysteries** page in the viewer: the 5 to 7 biggest open questions, each told in plain words, with what would settle it and what a relative could do ("Who has the family bible?"). It turns the tree into an invitation to help. Keep it in `data/mysteries.json`, update it after every round (solved ones stay, under "Solved"), and never put secrets about living people in it. Format and writing rules: `references/viewer.md`, "Mysteries".
+
 ## Raised, adopted, foster
 
 If the user says a parent wasn't the biological parent but raised the child as their own (or in case of adoption or foster care): record it with the `type` column in `relations.csv` (`raised`, `adopted`, `foster`). First ask how openly the user wants this shown in the viewer (the viewer may be shared with family). The viewer then shows the relation as a double gold line, hatches the family above it in the Fan view ("family by adoption") and tells it with warm words in the Story view. An unknown biological parent simply stays empty.

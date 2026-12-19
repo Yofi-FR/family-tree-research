@@ -1214,6 +1214,58 @@ def load_tour(path, people, starts, lang, hide_living, roots):
 
 # ---------------------------------------------------------------- settings file (--config)
 CONFIG_NAMES = ("family-tree.json", "stamboom.json")  # looked for in the current folder when no GEDCOM is given
+def load_mysteries(path, people, idx, hide_living):
+    """mysteries.json (Dutch: raadsels.json) -> data.json "raadsels": the biggest open questions, written for the family.
+    Format: references/viewer.md, "Mysteries". Returns (list, warnings)."""
+    with open(path, encoding="utf-8") as fh:
+        raw = json.load(fh)
+    items = raw if isinstance(raw, list) else (raw.get("mysteries") or raw.get("raadsels") or [])
+    gk = lambda d, *ks: next((d[k] for k in ks if d.get(k) not in (None, "", [])), None)
+    out, warn = [], []
+    for k, m in enumerate(items, 1):
+        if not isinstance(m, dict):
+            warn.append(f"{path}: item {k} is not an object"); continue
+        title = str(gk(m, "title", "titel") or "").strip()
+        text = gk(m, "text", "tekst", "story", "verhaal")
+        text = "\n\n".join(text) if isinstance(text, list) else str(text or "").strip()
+        if not title and not text:
+            warn.append(f"{path}: item {k} has no title and no text"); continue
+        r = {"titel": title or text.split(".")[0][:80]}
+        if text: r["tekst"] = text
+        ppl = gk(m, "people", "personen", "persons", "person", "persoon") or []
+        ids = []
+        for v in ([ppl] if isinstance(ppl, str) else ppl):
+            x = str(v).strip()
+            x = x if x.startswith("@") else "@" + x.strip("@") + "@"
+            if x not in idx:
+                warn.append(f"{path}: \"{title}\": unknown person {v}"); continue
+            q = people[idx[x]]
+            if hide_living and q.get("levend"): continue
+            ids.append(str(q["id"]))
+        if ids: r["personen"] = ids
+        for keys, dest in ((("settle", "would_settle", "key", "sleutel", "oplossing"), "sleutel"), (("help", "hulp"), "hulp"),
+                           (("outcome", "answer", "uitkomst", "antwoord"), "uitkomst"), (("updated", "bijgewerkt", "date", "datum"), "bijgewerkt")):
+            v = gk(m, *keys)
+            if v: r[dest] = str(v).strip()
+        st = str(gk(m, "status") or "open").strip().lower()
+        if st in ("solved", "opgelost", "closed", "done", "klaar"):
+            r["status"] = "opgelost"
+            if not r.get("uitkomst"): warn.append(f"{path}: \"{title}\" is solved but has no outcome")
+        src = gk(m, "sources", "bronnen", "source", "bron") or []
+        bs = []
+        for b in ([src] if isinstance(src, (str, dict)) else src):
+            if isinstance(b, dict): t, u = str(b.get("text") or b.get("tekst") or b.get("title") or b.get("titel") or ""), str(b.get("url") or b.get("link") or "")
+            elif isinstance(b, (list, tuple)): t, u = (str(b[0]) if b else ""), (str(b[1]) if len(b) > 1 else "")
+            else:
+                t, u = str(b), ""
+                mu = re.search(r"https?://\S+", t)
+                if mu: u = mu.group(0).rstrip(".,;)"); t = (t[:mu.start()] + t[mu.start() + len(mu.group(0)):]).strip(" ,;:-–(")
+            if t or u: bs.append([t, u] if u else [t])
+        if bs: r["bronnen"] = bs
+        out.append(r)
+    return out, warn
+
+
 CONFIG_KEYS = {  # key in the settings file (English or Dutch) -> argparse dest
     "gedcom": "gedcom", "ged": "gedcom", "output": "uit", "uit": "uit",
     "csv": "csv", "regions": "regios", "regios": "regios", "start": "start",
@@ -1226,8 +1278,9 @@ CONFIG_KEYS = {  # key in the settings file (English or Dutch) -> argparse dest
     "media_max": "media_max", "media_base": "media_basis", "media_basis": "media_basis",
     "live": "live", "live_every": "live_elke", "live_elke": "live_elke",
     "tour": "rondleiding", "rondleiding": "rondleiding",
+    "mysteries": "raadsels", "raadsels": "raadsels",
 }
-CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis", "rondleiding"}
+CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis", "rondleiding", "raadsels"}
 CONFIG_IGNORED = ("publish", "publiceren")  # from 0.9.52 (publishing was taken out again): ignored, so old files keep working
 CONFIG_ELSEWHERE = ("workshop", "werkplaats")  # read by live.py (the online Workshop), not by the build
 
@@ -1319,6 +1372,7 @@ def main():
                     help="seconds between the viewer's checks of version.json (default 20)")
     ap.add_argument("--living-years", "--levend-grens", dest="levend_grens", type=int, default=100, help="years (default 100)")
     ap.add_argument("--tour", "--rondleiding", dest="rondleiding", help="narrated tours per start person as JSON (optional; references/tour.md)")
+    ap.add_argument("--mysteries", "--raadsels", dest="raadsels", help="the biggest open questions, for the family, as JSON (optional; references/viewer.md, \"Mysteries\")")
     ap.add_argument("--coords", "--coordinaten", dest="coordinaten", help="coordinates per place as JSON, from geocode_places.py (optional, for the maps)")
     ap.add_argument("--media-dir", "--media-map", dest="media_map", help="copy local photos/documents into this folder (as media/<name>)")
     ap.add_argument("--media-max", type=int, default=2000,
@@ -1741,6 +1795,13 @@ def main():
             nv = sum(len(st.get("geluid", {})) for st in rd["stops"].values()) + sum(len(g) for t in rd["tochten"] for g in (t.get("geluid") or {}).values())
             print(f"Tour: {len(rd['tochten'])} tour(s), {len(rd['stops'])} stop(s), {nv} voice file(s)"
                   + (f", {len(tw)} warning(s) (see above)" if tw else ""))
+    if a.raadsels:
+        rs, rw = load_mysteries(a.raadsels, people, idx, a.levenden_verbergen)
+        for w in rw: print(f"  warning, {w}", file=sys.stderr)
+        if rs:
+            out["raadsels"] = rs
+            n_o = sum(1 for r in rs if r.get("status") != "opgelost")
+            print(f"Mysteries: {n_o} open, {len(rs) - n_o} solved" + (f", {len(rw)} warning(s) (see above)" if rw else ""))
     # ---- direct ancestors without any source of their own (no citation in the GEDCOM, no scan or document, no story source)
     anc, st = set(), [x["persoon"] for x in starts]
     while st:

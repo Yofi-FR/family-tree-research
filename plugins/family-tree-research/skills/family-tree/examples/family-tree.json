@@ -9,5 +9,6 @@
   "zeitgeist": "example-zeitgeist.json",
   "coords": "example-coords.json",
   "tour": "example-tour.json",
+  "mysteries": "example-mysteries.json",
   "start": ["@I1@:Femke", {"id": "@I2@", "label": "Thomas"}]
 }
