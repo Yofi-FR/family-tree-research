@@ -47,8 +47,6 @@ You stay the judge. The plugin just makes sure you can always see the evidence.
 
 Coming back later? New task, same folder: **"Continue my family tree."**
 
-More about what the plugin does: [plugins/family-tree-research/README.md](plugins/family-tree-research/README.md)
-
 ## Prefer Claude Code?
 
 ```
