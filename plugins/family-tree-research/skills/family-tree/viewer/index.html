@@ -364,6 +364,7 @@ main{padding-top:6px}
 .fc.root .g{color:#fbefd9}.fc.root .s{color:#e3d2b4}.fc.root .y{color:#c6ad83}
 .fc.sib{background:#f7f0e4;box-shadow:none}
 .fc.ghost{box-shadow:none}
+.fc.ghost.np{border-style:solid;border-color:#c9bcab;background:#ece5da;color:#8f8273}
 .fam{background:#efe6d6;background-image:radial-gradient(rgba(120,90,50,.13) 1px,transparent 1.3px);background-size:22px 22px}
 .famsc{background:transparent}
 .flab{font-family:Fraunces,Georgia,serif;font-style:italic;color:#9a8670;font-size:11px}
@@ -982,7 +983,7 @@ nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",
  l_vv:"vaders vader",l_vm:"vaders moeder",l_mv:"moeders vader",l_mm:"moeders moeder",unknown:"Onbekend",unknownL:"onbekend",notAssessed:"Geen beoordeling",
  cert_zeker:"Zeker",cert_waarschijnlijk:"Waarschijnlijk",cert_mogelijk:"Mogelijk",cert_onbekend:"Onbekend / niet onderzocht",cert_fout:"Fout gevonden",cert_niet:"Niet gecheckt",
  before1600:"vóór 1600",tipClick:"Klik voor meer over deze persoon",readStory:"Lees het verhaal",relChildTip:"Relatie met kind: ",occursFan:"Komt {n}× voor in deze waaier",
- lg_dup:"komt vaker voor (kwartierverlies)",lg_inlaw:"aangetrouwd",lg_missing:"nog niet gevonden",
+ lg_dup:"komt vaker voor (kwartierverlies)",lg_inlaw:"aangetrouwd",lg_missing:"nog niet gevonden",lg_np:"geen ouder in de akten",lg_np_k:"× geen ouder in de akten",
  hint_waaier:"Beweeg over een vak voor details, klik om die persoon in het midden te zetten. Een rood stipje betekent dat deze voorouder meerdere keren in de waaier staat.",
  ks_sibs:"Broers en zussen",ks_sibs_t:"Ook de broers en zussen van elke voorouder, met hun kinderen, kleinkinderen en andere partners",ks_foot_anc:"{n} voorouders · vaders kant links, moeders kant rechts; elke voorouder heeft een vaste plek, dus een volle tak is ver uitgezocht",hint_kosmos_anc:"Elke stip is een voorouder op een vaste plek: hoe voller een tak, hoe verder hij is uitgezocht. Kleine rondjes zijn ouders die nog niet gevonden zijn. Beweeg over een stip om de directe familie te zien.",
  hint_kosmos:"Grote stippen zijn directe voorouders, kleine stippen hun andere nakomelingen (ooms, tantes, neven, nichten). Beweeg over een stip om de directe familie te zien.",
@@ -1010,7 +1011,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  l_vv:"father's father",l_vm:"father's mother",l_mv:"mother's father",l_mm:"mother's mother",unknown:"Unknown",unknownL:"unknown",notAssessed:"Not assessed",
  cert_zeker:"Certain",cert_waarschijnlijk:"Probable",cert_mogelijk:"Possible",cert_onbekend:"Unknown / not researched",cert_fout:"Error found",cert_niet:"Not checked",
  before1600:"before 1600",tipClick:"Click for more about this person",readStory:"Read the story",relChildTip:"Relation to child: ",occursFan:"Appears {n}× in this fan",
- lg_dup:"appears more than once (pedigree collapse)",lg_inlaw:"related by marriage",lg_missing:"not found yet",
+ lg_dup:"appears more than once (pedigree collapse)",lg_inlaw:"related by marriage",lg_missing:"not found yet",lg_np:"no parent on record",lg_np_k:"× no parent on record",
  hint_waaier:"Hover over a segment for details, click to put that person in the centre. A red dot means this ancestor appears more than once in the fan.",
  ks_sibs:"Brothers and sisters",ks_sibs_t:"Also each ancestor's brothers and sisters, with their children, grandchildren and other partners",ks_foot_anc:"{n} ancestors · father's side left, mother's side right; every ancestor has a fixed place, so a full branch is well researched",hint_kosmos_anc:"Every dot is an ancestor in a fixed place: the fuller a branch, the further it has been researched. Small circles are parents not found yet. Hover over a dot to see the immediate family.",
  hint_kosmos:"Large dots are direct ancestors, small dots their other descendants (uncles, aunts, cousins). Hover over a dot to see the immediate family.",
@@ -1164,7 +1165,10 @@ function ctLinkHtml(i,child,o){if(child==null||child<0)return "";const c=certOf(
   if(!c)return `<div class="ct">${_t("notAssessedRel",{name:slEsc(short(P[child]))})}</div>`;
   const ad=o.adopt!==false&&c[3]&&!/^(biologisch|biological)$/i.test(c[3]);
   return `<div class="ct"><b style="color:${CERT[c[0]]||"#7a7068"}">${slEsc(certLabel(c[0]))}</b>${_t("relWith",{name:slEsc(short(P[child]))})}${ad?`<br><b style="color:#9c7633">♥ ${slEsc(_t("vh_adopt_par",Object.assign({child:vhFn(P[child])},vhPro(p))))}</b>`:""}${(w=>w?(/^<div/.test(w)?w:"<br>"+w):"")(certWhy(c))}</div>`}
-function certBlock(i,child,o){o=o||{};return (o.line===false?"":lcHtml(i))+ctLinkHtml(i,child,o)}
+function certBlock(i,child,o){o=o||{};return (o.line===false?"":lcHtml(i))+ctLinkHtml(i,child,o)+npHtml(i)}
+/* closed gaps: no record names this parent and none will (gedcom_tool.py no_parent -> data.json "geen": {f|m: [reason, source]}) */
+function npOf(i,s){const g=i>=0&&P[i]&&P[i].geen;return g&&Array.isArray(g[s])?g[s]:null}
+function npHtml(i){return ["f","m"].map(s=>{const n=npOf(i,s);return n?`<div class="ct np"><b>${_t(s==="f"?"np_f_h":"np_m_h")}</b>${n[0]?" "+slEsc(n[0]):""}${n[1]?`<br>${_t("np_src")} ${slLink(n[1])}`:""}</div>`:""}).join("")}
 /* totals: links by status (all parent links), people by the certainty of their line to the root, and the weakest links that pull most people */
 function lcNum(n){return n?` <b class="lc-n">${Number(n).toLocaleString(LANG==="nl"?"nl-NL":"en-GB")}</b>`:""}
 function lcLinkCounts(){const n={_:0};P.forEach((p,k)=>{for(const o of [p.f,p.m]){if(o<0)continue;const c=certOf(k,o);if(c&&c[0])n[c[0]]=(n[c[0]]||0)+1;else n._++}});return n}
@@ -1179,6 +1183,10 @@ function lcTopHtml(root,max){const t=lcTop(root,max);if(!t.length)return "";
 function lcTopWire(el){el.querySelectorAll("[data-lcp]").forEach(b=>b.onclick=()=>personSheet(+b.dataset.lcp))}
 Object.assign(I18N.nl,{ls_lz_all:"Elke zekerheid van de lijn",ls_lz:"Lijn tot {name}:",c_zek_l:"Zekerheid van de lijn tot {name}",lc_loose:"Niet verbonden",lc_top:"Zwakste schakels",lc_pull1:"trekt 1 persoon mee",lc_pullN:"trekt {n} personen mee"});
 Object.assign(I18N.en,{ls_lz_all:"Any certainty of the line",ls_lz:"Line to {name}:",c_zek_l:"Certainty of the line to {name}",lc_loose:"Not connected",lc_top:"Weakest links",lc_pull1:"pulls 1 person along",lc_pullN:"pulls {n} people along"});
+Object.assign(I18N.nl,{np_f:"geen vader in de akten",np_m:"geen moeder in de akten",np_f_h:"Geen vader in de akten.",np_m_h:"Geen moeder in de akten.",np_src:"Bron:",
+  vh_np_f:"In de akten staat geen vader.",vh_np_m:"In de akten staat geen moeder.",vh_np_fm:"In de akten staan geen ouders."});
+Object.assign(I18N.en,{np_f:"no father on record",np_m:"no mother on record",np_f_h:"No father on record.",np_m_h:"No mother on record.",np_src:"Source:",
+  vh_np_f:"The records name no father.",vh_np_m:"The records name no mother.",vh_np_fm:"The records name neither parent."});
 Object.assign(I18N.nl,{lc_line:"Lijn tot {name}:",lc_none:"Niet verbonden met {name}.",lc_all:"Elke schakel tot {name} is zeker.",lc_father:"de vader",lc_mother:"de moeder",lc_parent:"een ouder",
  lc_adv_zeker:"zeker",lc_adv_waarschijnlijk:"waarschijnlijk",lc_adv_mogelijk:"mogelijk",
  lc_weak:"Zwakste schakel: {p} is {adv} {rel} van {c}.",lc_weak_n:"Zwakste schakel: {p} als {rel} van {c}: {st}.",
@@ -1293,8 +1301,8 @@ function drawFan(){
     if(LN&&!LN.pre.has(slot)){for(let k=s0;k<gSeg.childNodes.length;k++)gSeg.childNodes[k].classList.add("ln-dim");for(let k=t0;k<gTxt.childNodes.length;k++)gTxt.childNodes[k].classList.add("ln-dim")}
     if(g>=GR)return;
     const p=P[i],mid=(a0+a1)/2,deep=g>=G,on=s=>!deep||(LN&&LN.pre.has(slot+s));
-    if(p.f>=0){if(on("v"))seg(p.f,g+1,a0,mid,slot+"v",i)}else if(g+1<=3)ghost(g+1,a0,mid);
-    if(p.m>=0){if(on("m"))seg(p.m,g+1,mid,a1,slot+"m",i)}else if(g+1<=3)ghost(g+1,mid,a1);
+    if(p.f>=0){if(on("v"))seg(p.f,g+1,a0,mid,slot+"v",i)}else if(g+1<=3||(!deep&&npOf(i,"f")))ghost(g+1,a0,mid,npOf(i,"f"),"f");
+    if(p.m>=0){if(on("m"))seg(p.m,g+1,mid,a1,slot+"m",i)}else if(g+1<=3||(!deep&&npOf(i,"m")))ghost(g+1,mid,a1,npOf(i,"m"),"m");
   }
   // empty guide rings
   for(let g=1;g<=GR;g++)el("circle",{cx,cy,r:RO(g),fill:"none",stroke:"#efe9df"},gSeg);
@@ -1303,10 +1311,12 @@ function drawFan(){
   {lnPts.sort((a,b)=>a.g-b.g);const k=lnPts.findIndex(q=>q.arc<14);if(k>=0){const pts=lnPts.slice(Math.max(0,k-1)).map(q=>pol(q.am,q.rm));
     el("polyline",{points:pts.map(q=>q.join(",")).join(" "),fill:"none",stroke:"#2a2622","stroke-width":1.6,"stroke-linejoin":"round",opacity:.85},gTxt);
     pts.slice(1).forEach(([x,y])=>el("circle",{cx:x,cy:y,r:2.6,fill:"#2a2622",stroke:"#fffdf9","stroke-width":1},gTxt))}}
-  function ghost(g,a0,a1){const ri=RI(g),ro=RO(g),ring=ro-ri,pad=Math.min(0.004,(a1-a0)*0.08),b0=a0+pad,b1=a1-pad;
+  /* a missing parent: dashed = not found yet; np (a closed gap, no record names them) = solid, darker, with its own words and the reason as a tooltip */
+  function ghost(g,a0,a1,np,side){const ri=RI(g),ro=RO(g),ring=ro-ri,pad=Math.min(0.004,(a1-a0)*0.08),b0=a0+pad,b1=a1-pad;
     const [x0,y0]=pol(b0,ri+1),[x1,y1]=pol(b1,ri+1),[x2,y2]=pol(b1,ro-1),[x3,y3]=pol(b0,ro-1);
-    el("path",{d:`M${x0},${y0}A${ri+1},${ri+1} 0 0 1 ${x1},${y1}L${x2},${y2}A${ro-1},${ro-1} 0 0 0 ${x3},${y3}Z`,fill:"#f6f1ea",stroke:"#d9cfc2","stroke-dasharray":"3 3"},gSeg);
-    const am=(a0+a1)/2,rm=(ri+ro)/2,arc=rm*(a1-a0);if(arc>70&&ring>26){const [tx,ty]=pol(am,rm);const tt=el("text",{x:tx,y:ty,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(${am*180/Math.PI+90} ${tx} ${ty})`,fill:"#b3a89c","font-size":Math.min(12,ring/3.4)},gTxt);tt.textContent=_t("notFound")}}
+    const gp=el("path",{d:`M${x0},${y0}A${ri+1},${ri+1} 0 0 1 ${x1},${y1}L${x2},${y2}A${ro-1},${ro-1} 0 0 0 ${x3},${y3}Z`,fill:np?"#ece5da":"#f6f1ea",stroke:np?"#c9bcab":"#d9cfc2","stroke-dasharray":np?"":"3 3"},gSeg);
+    if(np){gp.classList.add("np");const ti=el("title",{},gp);ti.textContent=_t(side==="f"?"np_f_h":"np_m_h")+(np[0]?" "+np[0]:"")}
+    const am=(a0+a1)/2,rm=(ri+ro)/2,arc=rm*(a1-a0);if(arc>70&&ring>26){const [tx,ty]=pol(am,rm);const tt=el("text",{x:tx,y:ty,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(${am*180/Math.PI+90} ${tx} ${ty})`,fill:np?"#8f8273":"#b3a89c","font-size":Math.min(12,ring/3.4)},gTxt);tt.textContent=np?_t(side==="f"?"np_f":"np_m"):_t("notFound")}}
   function hook(node,i,extra){liveTag(node,i);
     node.addEventListener("mouseenter",e=>{showTip(e,i,extra);(segsById.get(i)||[]).forEach(s=>{s.setAttribute("stroke","#c0392b");s.setAttribute("stroke-width",2.5)})});
     node.addEventListener("mousemove",moveTip);
@@ -1326,7 +1336,7 @@ function drawCosmos(){
   function mkB(x,g,ped,code,a0,a1){if((SIBS&&V.has(x))||(g>G&&!(LN&&LN.pairs.has(ped+"-"+x))))return null; /* past the slider: only the Story line */V.add(x);const n={x,g,ped,code,line:code.length>=2?code.slice(0,2):null,bb:true,sp:[],side:[],a0,a1};B.push(n);
     const p=P[x],m=(a0+a1)/2,F=g===0?[Math.PI*1.5,Math.PI/2]:[a0,m],M=g===0?[Math.PI*1.5,Math.PI*2.5]:[m,a1];
     n.fa=p.f>=0?mkB(p.f,g+1,x,code+"v",...F):null;n.mo=p.m>=0?mkB(p.m,g+1,x,code+"m",...M):null;
-    if(!SIBS&&g<G){if(p.f<0)GAPS.push({g:g+1,a:(F[0]+F[1])/2,w:Math.abs(F[1]-F[0])});if(p.m<0)GAPS.push({g:g+1,a:(M[0]+M[1])/2,w:Math.abs(M[1]-M[0])})}return n}
+    if(!SIBS&&g<G){if(p.f<0)GAPS.push({g:g+1,a:(F[0]+F[1])/2,w:Math.abs(F[1]-F[0]),np:!!npOf(x,"f")});if(p.m<0)GAPS.push({g:g+1,a:(M[0]+M[1])/2,w:Math.abs(M[1]-M[0]),np:!!npOf(x,"m")})}return n}
   const R=mkB(root,0,null,"",0,0);
   function mkS(x,g,line){V.add(x);const n={x,g,line,sp:[],kids:[]};
     for(const s of P[x].sp)if(!V.has(s)){V.add(s);n.sp.push({x:s,g,line,spouse:true})}
@@ -1363,7 +1373,9 @@ function drawCosmos(){
   const byX=new Map(nodes.map(n=>[n.x,n]));
   const svg=el("svg",{viewBox:`0 0 ${W} ${H}`});
   for(let g=gmin;g<=gmax;g++){if(rad(g))el("circle",{cx,cy,r:rad(g),fill:"none",stroke:g===0?"#d9cfc2":"#efe9df","stroke-dasharray":g===0?"":"2 4"},svg)}
-  if(GAPS.length){const gG=el("g",{fill:"none",stroke:"#cdbfae","stroke-width":1},svg);GAPS.forEach(q=>{const r=rad(q.g);el("circle",{cx:cx+r*Math.cos(q.a),cy:cy+r*Math.sin(q.a),r:Math.min(3,Math.max(.8,r*q.w*.3))},gG)})}
+  if(GAPS.length){const gG=el("g",{fill:"none",stroke:"#cdbfae","stroke-width":1},svg);GAPS.forEach(q=>{const r=rad(q.g),qx=cx+r*Math.cos(q.a),qy=cy+r*Math.sin(q.a),k=Math.min(3,Math.max(.8,r*q.w*.3));
+    if(q.np){const d=k*.75;el("path",{d:`M${qx-d},${qy-d}L${qx+d},${qy+d}M${qx-d},${qy+d}L${qx+d},${qy-d}`,stroke:"#a89a88"},gG)} /* closed gap: a small cross, not an open ring */
+    else el("circle",{cx:qx,cy:qy,r:k},gG)})}
   const col=n=>{if(mode==="land")return landCol(P[n.x]);if(mode==="zekerheid"){const ch=n.bb?n.ped:null;const c=ch!=null?certOf(ch,n.x):null;return c?CERT[c[0]]||NONE:(n.x===root?"#2a2622":NONE)}
     if(mode==="lijnzek")return n.x===root?"#2a2622":CERT[lineCert(root).line(n.x)]||NONE;
     return n.line?LINE_COL[n.line]:"#4a423b"};
@@ -1697,6 +1709,7 @@ function vhTemplate(i,child,flags){const p=P[i],fn=vhFn(p),pr=vhPro(p),T=(k,v)=>
   if(child==null)out.push(T("vh_begin"));
   const bd=vhDate(p.bdate),bp=vhPlace(p.bplac);
   out.push(bd&&bp?T("vh_born_dp",{date:bd.t,place:bp}):bd?T("vh_born_d",{date:bd.t}):bp?T("vh_born_p",{place:bp}):T("vh_born_none"));
+  {const nf=npOf(i,"f"),nm=npOf(i,"m");if(nf||nm)out.push(T(nf&&nm?"vh_np_fm":nf?"vh_np_f":"vh_np_m"))} /* a closed gap: no record names this parent */
   /* beroep(en) letterlijk uit de GEDCOM (OCCU), in volgorde: "Hij was timmerman, later bewaker." */
   if(Array.isArray(p.beroep)&&p.beroep.length)out.push(T("vh_job",{jobs:p.beroep.join(_t("vh_jobLater"))}));
   if(child==null)out.push(...vhSibSentences(i,T));
@@ -2086,7 +2099,7 @@ function famSheet(i,info){
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}</section><footer>${btns.join("")}</footer></div>`;
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}${npHtml(i)}</section><footer>${btns.join("")}</footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const b=a=>dlg.querySelector(`[data-a="${a}"]`);
@@ -2179,7 +2192,7 @@ function drawFamilie(){
     const m=M.get(key),w=m.w;
     const sx=side==="f"?x0+w-m.sg.length-.25:x0+.25;
     let me=null;const sibCards=[];
-    m.sg.forEach((q,j)=>{const c=add(q,sx+j,g,q===p?(p<0?"ghost":"line"):"sib",{key,side,of:p});if(q===p)me=c;else sibCards.push(c)});
+    m.sg.forEach((q,j)=>{const c=add(q,sx+j,g,q===p?(p<0?"ghost":"line"):"sib",{key,side,of:p,ch:child});if(q===p)me=c;else sibCards.push(c)});
     if(m.open){const ax=side==="f"?x0+w-(m.fw+m.mw):x0;
       const fc=place(P[p].f,"f",key+"f",ax,g+1,p),mc=place(P[p].m,"m",key+"m",ax+m.fw,g+1,p);
       fams.push({f:fc,m:mc,kids:[me,...sibCards],line:me,child:p})}
@@ -2191,7 +2204,7 @@ function drawFamilie(){
   rootSeg.forEach((q,j)=>{const c=add(q,rx0+j,0,q===r?"root":rsp.includes(q)?"sp":"sib",{of:r});rootRow.push(c);if(q===r)rootCard=c});
   if(ropen){const ax=(W-(fw+mw))/2;const fc=place(P[r].f,"f","f",ax,1,r),mc=place(P[r].m,"m","m",ax+fw,1,r);
     fams.push({f:fc,m:mc,kids:rootRow.filter(c=>c.kind!=="sp"),line:rootCard,child:r})}
-  else if(!parentsOf(r).length){const gx=(W-2)/2,gf=add(-1,gx,1,"ghost",{side:"f",txt:_t("notFound")}),gm=add(-1,gx+1,1,"ghost",{side:"m",txt:_t("notFound")});fams.push({f:gf,m:gm,kids:rootRow.filter(c=>c.kind!=="sp"),line:rootCard,child:r})}
+  else if(!parentsOf(r).length){const gx=(W-2)/2,gf=add(-1,gx,1,"ghost",{side:"f",txt:_t("notFound"),ch:r}),gm=add(-1,gx+1,1,"ghost",{side:"m",txt:_t("notFound"),ch:r});fams.push({f:gf,m:gm,kids:rootRow.filter(c=>c.kind!=="sp"),line:rootCard,child:r})}
   else{if(parentsOf(r).length)btns.push({c:rootCard,type:"up"});const k=rootRow.filter(c=>c.kind!=="sp");if(k.length>1)fams.push({sibOnly:true,kids:k})}
   if(famSibs(r).length)btns.push({c:rootCard,type:F.sib.has(r)?"sibx":"sib",n:famSibs(r).length,side:"f"});
   /* descendants */
@@ -2259,7 +2272,7 @@ function drawFamilie(){
   const seen=new Map();
   for(const c of cards){const d=document.createElement("div");
     {const R=rect(c);d.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`}
-    if(c.i<0){d.className="fc ghost"+(LN?" ln-dim":"");d.textContent=c.txt||(c.side==="f"?_t("fatherUnknown"):_t("motherUnknown"));inn.appendChild(d);continue}
+    if(c.i<0){const np=c.ch!=null?npOf(c.ch,c.side):null;d.className="fc ghost"+(np?" np":"")+(LN?" ln-dim":"");d.textContent=np?_t(c.side==="f"?"np_f":"np_m"):c.txt||(c.side==="f"?_t("fatherUnknown"):_t("motherUnknown"));if(np)d.title=_t(c.side==="f"?"np_f_h":"np_m_h")+(np[0]?" "+np[0]:"");inn.appendChild(d);continue}
     const p=P[c.i],parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
     const n=stats.paths.get(c.i)||0;
     d.className="fc"+(c.kind==="root"?" root":c.kind==="sib"||c.kind==="sp"?" sib":"")+(LN&&!onL(c)?" ln-dim":"");d.dataset.i=c.i;liveTag(d,c.i);
@@ -2563,7 +2576,7 @@ Object.assign(I18N.en,{sw_btn:"Insta",sw_btn_t:"The story as cards that play by 
  bg_many:"Too many cards: merge story cards or leave a few out.",bg_long:"Too much text in a row: give a card in this run an image (\"card\" on the image) or merge cards.",
  bg_own:"With an own story",bg_other:"Without an own story, but over the aim",bg_none:"Nobody.",sw_era:"Lived through",sw_doc:"View document",sw_view:"View image",sw_nextp:"next: {name}",sw_route:"Route so far",sw_death:"Farewell",sw_scan:"Whole page",sw_page:"Whole page",tg_k_document:"From the archive",tg_k_foto:"A photo from that time",tg_k_tekening:"A drawing from that time",tg_k_prent:"A print from that time",tg_k_schilderij:"A painting from that time",tg_k_kaart:"A map from that time",tg_k_munt:"A coin from that time",tg_k_affiche:"A poster from that time",tg_k_krant:"From the newspaper",tg_k_x:"An image from that time",sw_birth:"Born"});
 let SW=null;
-const SW_KIND={vh_begin:"b",vh_born_dp:"b",vh_born_d:"b",vh_born_p:"b",vh_born_none:"b",vh_age:"b",vh_ageX:"b",vh_living:"b",
+const SW_KIND={vh_np_f:"b",vh_np_m:"b",vh_np_fm:"b",vh_begin:"b",vh_born_dp:"b",vh_born_d:"b",vh_born_p:"b",vh_born_none:"b",vh_age:"b",vh_ageX:"b",vh_living:"b",
   vh_job:"b",vh_kidsN:"k",vh_kids1:"k",vh_kidsSolo:"k",vh_kidsN_living:"k",vh_kids1_living:"k",vh_kidsSolo_living:"k",vh_other1:"f",vh_otherN:"f",vh_sibs1:"b",vh_sibsN:"b",vh_half1:"b",vh_halfN:"b",vh_moveLand:"f",vh_movePlace:"k",
   vh_died:"d",vh_diedP:"d",vh_sameYear:"d",vh_posthum:"d",vh_odd:"d",vh_died_unknown:"d",vh_dtb:"n",vh_dtb_b:"n"};
 /* vhTemplate's sentences, each tagged with the text key that made it (b = birth, f = family, d = death, e = era, n = note) */
@@ -4459,8 +4472,8 @@ function render(){
   if(v==="netwerk"){stage.appendChild(drawNetwerk());$("legend").style.display="none"}
   if(v==="familie"){stage.appendChild(drawFamilie());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="verhaal"){stage.appendChild(drawVerhaal());$("legend").style.display="none"}
-  if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
-  if(v==="kosmos"){stage.appendChild(drawCosmos());legend(colorLegend(state.color).concat(state.ksSibs?[[_t("lg_inlaw"),"#8d7f6e","ring"]]:[[_t("lg_missing"),"#cdbfae","ring"]],adoptSet(state.root).size?[[_t("lg_adopt_k"),ADOPT_COL,"ring"]]:[]));$("hint").textContent=_t(state.ksSibs?"hint_kosmos":"hint_kosmos_anc")}
+  if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],P.some(p=>p.geen)?[[_t("lg_np"),"#ece5da"]]:[],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
+  if(v==="kosmos"){stage.appendChild(drawCosmos());legend(colorLegend(state.color).concat(state.ksSibs?[[_t("lg_inlaw"),"#8d7f6e","ring"]]:[[_t("lg_missing"),"#cdbfae","ring"]].concat(P.some(p=>p.geen)?[[_t("lg_np_k"),"#a89a88"]]:[]),adoptSet(state.root).size?[[_t("lg_adopt_k"),ADOPT_COL,"ring"]]:[]));$("hint").textContent=_t(state.ksSibs?"hint_kosmos":"hint_kosmos_anc")}
   {const t=$("lcTop"),on=(v==="waaier"||v==="kosmos")&&state.color==="lijnzek";t.innerHTML=on?lcTopHtml(state.root,5):"";t.hidden=!t.innerHTML;lcTopWire(t)}
   }
   $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";

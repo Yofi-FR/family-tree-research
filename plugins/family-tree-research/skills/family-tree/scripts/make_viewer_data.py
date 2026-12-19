@@ -331,6 +331,18 @@ def sources_of(indi, srcs):
         seen.add(key); out.append([text, url] if url else [text])
     return out
 
+def nopar_of(indi, srcs):
+    """Closed gaps (gedcom_tool.py `no_parent`: 1 _NOPAR father|mother, 2 _WHY, 2 SOUR): no record names this parent.
+    {"f"|"m": [reason, source]}; the source as text with its link, like the certainty's source."""
+    out = {}
+    for n in subs(indi, "_NOPAR"):
+        side = {"father": "f", "vader": "f", "mother": "m", "moeder": "m"}.get(n["v"].strip().lower())
+        if not side: continue
+        why = (sub(n, "_WHY") or {}).get("v", "").strip()
+        src = sources_of({"c": [n]}, srcs)
+        out[side] = [why, "; ".join(" ".join(x for x in s_ if x) for s_ in src)]
+    return out
+
 def media_of(indi, objs):
     """All OBJE under a person (also under events), inline or as a reference @O1@."""
     out, stack = [], list(indi["c"])
@@ -1381,6 +1393,8 @@ def main():
             p["media"] = md
         bs = sources_of(r, srcs)
         if bs: p["bronnen"] = bs
+        np_ = nopar_of(r, srcs)
+        if np_: p["geen"] = np_
         st = stamp_of(r, ("_CREA",))
         if st: p["toegevoegd"] = st
         st = stamp_of(r, ("CHAN", "_UPD"))
@@ -1576,7 +1590,7 @@ def main():
         if not dead and y is not None and y >= cutoff:
             p["levend"] = True; n_lev += 1
             if a.levenden_verbergen:
-                for k in ("bdate", "bplac", "ddate", "dplac", "by", "dy", "r", "media", "beroep", "woon", "woon_feiten", "weg", "bronnen"):
+                for k in ("bdate", "bplac", "ddate", "dplac", "by", "dy", "r", "media", "beroep", "woon", "woon_feiten", "weg", "bronnen", "geen"):
                     p.pop(k, None)
 
     # ---- start people

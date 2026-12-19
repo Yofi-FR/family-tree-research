@@ -56,6 +56,10 @@
 2 PLAC Amersfoort, Utrecht, Nederland
 2 SOUR @S2@
 3 _APID 1,61287::1234567
+1 _NOPAR father
+2 _WHY Her baptism entry (Göteborg, 1925) names only her mother; the space for the father is left blank (example)
+2 SOUR @S1@
+3 PAGE Baptism book Göteborg Domkyrkoförsamling 1925, p. 41 (example)
 1 FAMS @F2@
 0 @I6@ INDI
 1 NAME Jozef /Peeters/

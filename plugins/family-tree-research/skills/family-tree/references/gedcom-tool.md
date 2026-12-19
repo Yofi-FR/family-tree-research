@@ -63,6 +63,7 @@ Dutch: `titel`, `datum`, `bron`, `stappen`, and the Dutch step names and keys be
 | `aka` / `roepnaam` | `person`, `name` (`"Piet /de Vries/"`) or `given_names` + `surname`, `note` | another name: `NAME … TYPE aka` (everyday name, spelling variant, alias in a record) |
 | `name` / `naam` | `person`, `given_names`, `surname`; `keep_old` (default true) | changes the main name; the old one stays as aka |
 | `drop_link` / `koppeling_weg` | `child`, `parent` (or `father`/`mother`), `reason` (required), `from`, `source`; `couple` | removes a wrong parent. The reason goes into the rejected register and as a note on the child. If the family has a marriage or other children, the couple stays and only this child moves out. If the family was only there because of this child, the parent leaves it. `"couple": "split"` (`"paar": "splitsen"`): this parent was never part of the family (e.g. a wrong husband): he leaves it for all its children |
+| `no_parent` / `geen_ouder` | `child`, `role` (`father`/`mother`, Dutch `rol`: `vader`/`moeder`), `reason` (required), `source` | closes a gap: no record names this parent, and none will (a baptism with the father left blank, a foundling). `check` lists it apart instead of as an open gap; the viewer shows "No father on record" with the reason. GEDCOM: `1 _NOPAR father`, `2 _WHY`, `2 SOUR`. Stops if the child already has that parent (drop it first with `drop_link`). A later `parents` step for that role opens the gap again by itself |
 | `merge` / `samenvoegen` | `keep` (`houd`), `drop` (`weg`), `reason` | merges a duplicate: the other name becomes aka, events and sources move over (a single event the kept person already has stays; a different value goes into a note), families are joined, and families that now have the same couple become one |
 | `drop_event` / `gebeurtenis_weg` | `person` or `family`, `type`, `match` (text in the event, e.g. `"1792"`), `reason` (required) | removes a wrong event (e.g. a baptism that belongs to an older brother); goes into the register |
 | `drop_person` / `persoon_weg` | `person`, `reason` (required), `from` | removes a person who doesn't exist or doesn't belong in the tree; goes into the register |
@@ -131,7 +132,7 @@ Changing the status of an existing relation (e.g. after verifying an imported tr
 python3 -I scripts/gedcom_tool.py check source/tree.ged reports/check.md --start @I1@ [--gaps-to 8] [--lang nl]
 ```
 
-Gives counts, ancestors per generation (expected/found), the gaps and things worth a look (parents' ages, born after death, possible duplicates). Without `--start` it picks the person with the most ancestors. Run it again after every round; the report then doubles as the list of gaps. Use `--lang` in the user's language.
+Gives counts, ancestors per generation (expected/found), the open gaps, the closed gaps (`no_parent`, with their reason) and things worth a look (parents' ages, born after death, possible duplicates). Without `--start` it picks the person with the most ancestors. Run it again after every round; the report then doubles as the list of gaps. Use `--lang` in the user's language.
 
 ## media — linking photos and documents
 

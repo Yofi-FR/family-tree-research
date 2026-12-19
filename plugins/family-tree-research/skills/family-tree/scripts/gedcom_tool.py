@@ -268,6 +268,22 @@ def parents(xref, indi, fam):
     return None, None, None
 
 
+def nopar_of(r):
+    """Closed gaps of a person (`no_parent` step): {"father"|"mother": reason}."""
+    out, role = {}, None
+    for l in r[2][1:]:
+        lv = lvl(l)
+        if lv == 1:
+            role = l.split(" ", 2)[2].strip() if tag_of(l) == "_NOPAR" and len(l.split(" ", 2)) > 2 else None
+            if role:
+                out[role] = ""
+        elif role and lv == 2 and tag_of(l) == "_WHY":
+            out[role] = l.split(" ", 2)[2].strip() if len(l.split(" ", 2)) > 2 else ""
+        elif role and lv == 3 and tag_of(l) == "CONT" and out[role] is not None:
+            out[role] += "\n" + (l.split(" ", 2)[2] if len(l.split(" ", 2)) > 2 else "")
+    return out
+
+
 # ---------------------------------------------------------------- add
 STATUS_DEFAULT = {"en": "certain", "nl": "zeker"}
 
@@ -383,21 +399,23 @@ T = {
            "per_gen": "Ancestors per generation", "cols": "| generation | expected | found | missing |",
            "total": "Unique ancestors: **{n}**, oldest generation: {g}.", "gaps": "Gaps (missing parents up to generation {g})",
            "gap": "- gen. {g}: {role} of **{name}** ({x}; {d} {p})", "father": "father", "mother": "mother",
-           "nogaps": "- None.", "odd": "Worth a look", "noodd": "- Nothing unusual found.",
+           "nogaps": "- None.", "closed": "Closed gaps (no record names this parent, see the reason)",
+           "closedgap": "- gen. {g}: {role} of **{name}** ({x}): {why}", "odd": "Worth a look", "noodd": "- Nothing unusual found.",
            "deathbefore": "- {n} ({x}): died ({d}) before born ({b})", "old": "- {n} ({x}): lived to {a}?",
            "parentage": "- {n} ({x}, {b}): {role} was {a}", "afterdeath": "- {n} ({x}, {b}): born after death of {role} ({d})",
            "dup": "- Possible duplicate: {n} ({y}): {xs}",
-           "done": "Report -> {f} ({p} people, {a} ancestors, {g} gaps, {o} worth a look)"},
+           "done": "Report -> {f} ({p} people, {a} ancestors, {g} gaps, {c} closed, {o} worth a look)"},
     "nl": {"title": "Controle stamboom", "file": "Bestand", "people": "Personen", "families": "gezinnen",
            "sourced": "Met bronvermelding (SOUR/NOTE Bron)", "start": "Startpersoon", "none": "Geen personen gevonden.",
            "per_gen": "Voorouders per generatie", "cols": "| generatie | verwacht | gevonden | ontbreekt |",
            "total": "Totaal unieke voorouders: **{n}**, oudste generatie: {g}.", "gaps": "Gaten (ontbrekende ouders t/m generatie {g})",
            "gap": "- gen. {g}: {role} van **{name}** ({x}; {d} {p})", "father": "vader", "mother": "moeder",
-           "nogaps": "- Geen.", "odd": "Opvallend", "noodd": "- Niets opvallends gevonden.",
+           "nogaps": "- Geen.", "closed": "Afgesloten gaten (geen akte noemt deze ouder, zie de reden)",
+           "closedgap": "- gen. {g}: {role} van **{name}** ({x}): {why}", "odd": "Opvallend", "noodd": "- Niets opvallends gevonden.",
            "deathbefore": "- {n} ({x}): overleden ({d}) vóór geboren ({b})", "old": "- {n} ({x}): {a} jaar oud geworden?",
            "parentage": "- {n} ({x}, {b}): {role} was {a} jaar", "afterdeath": "- {n} ({x}, {b}): geboren na overlijden {role} ({d})",
            "dup": "- Mogelijk dubbel: {n} ({y}): {xs}",
-           "done": "Rapport -> {f} ({p} personen, {a} voorouders, {g} gaten, {o} opvallend)"},
+           "done": "Rapport -> {f} ({p} personen, {a} voorouders, {g} gaten, {c} afgesloten, {o} opvallend)"},
 }
 
 
@@ -432,7 +450,7 @@ def cmd_check(a):
         return
     out += [f"- {t['start']}: **{name(indi[start])}** ({start})", "", f"## {t['per_gen']}", "",
             t["cols"], "|---|---|---|---|"]
-    gen, layer, gaps, seen = 1, [start], [], {start: 1}
+    gen, layer, gaps, closed, seen = 1, [start], [], [], {start: 1}
     while layer and gen < 30:
         nxt = []
         for x in layer:
@@ -443,7 +461,11 @@ def cmd_check(a):
                         seen[o] = gen + 1
                     nxt.append(o)
                 elif gen <= a.gaps_to:
-                    gaps.append((gen + 1, role, x))
+                    np_ = nopar_of(indi[x])
+                    if role in np_:
+                        closed.append((gen + 1, role, x, np_[role]))
+                    else:
+                        gaps.append((gen + 1, role, x))
         if not nxt:
             break
         gen += 1
@@ -456,6 +478,10 @@ def cmd_check(a):
         out.append(t["gap"].format(g=gg, role=t[role], name=name(indi[x]), x=x, d=d or "?", p=p))
     if not gaps:
         out.append(t["nogaps"])
+    if closed:
+        out += ["", f"## {t['closed']}", ""]
+        for gg, role, x, why in closed[:200]:
+            out.append(t["closedgap"].format(g=gg, role=t[role], name=name(indi[x]), x=x, why=" ".join(why.split()) or "?"))
 
     out += ["", f"## {t['odd']}", ""]
     odd, warns = [], []
@@ -489,7 +515,7 @@ def cmd_check(a):
             odd.append(t["dup"].format(n=k[0], y=k[1], xs=", ".join(xs)))
     out += odd[:200] or [t["noodd"]]
     write(a.output, out)
-    print(t["done"].format(f=a.output, p=len(indi), a=len(seen) - 1, g=len(gaps), o=len(odd)))
+    print(t["done"].format(f=a.output, p=len(indi), a=len(seen) - 1, g=len(gaps), c=len(closed), o=len(odd)))
     live("check", _where=a.gedcom, people=len(indi), ancestors=len(seen) - 1, gaps=len(gaps), odd=len(odd), start=start.strip("@"))
     for x, line in warns[:40]:
         live("warn", _where=a.gedcom, person=x.strip("@"), text=re.sub(r"@[^@\s]+@,?\s*", "", re.sub(r"[*`_]", "", line)).replace("()", "").lstrip("- ").strip())
@@ -643,6 +669,7 @@ OPS = {"add": "add", "new": "add", "nieuw": "add", "person": "add", "persoon": "
        "aka": "aka", "roepnaam": "aka", "bijnaam": "aka", "alias": "aka",
        "name": "name", "naam": "name",
        "drop_link": "drop_link", "koppeling_weg": "drop_link",
+       "no_parent": "no_parent", "geen_ouder": "no_parent",
        "merge": "merge", "samenvoegen": "merge",
        "drop_event": "drop_event", "gebeurtenis_weg": "drop_event",
        "drop_person": "drop_person", "persoon_weg": "drop_person",
@@ -667,6 +694,7 @@ GEDCOM_EVENTS = set(EVENT_TAGS.values()) | {"ADOP", "BARM", "BASM", "BLES", "CHR
 SINGLE = {"BIRT", "BAPM", "CHR", "DEAT", "BURI", "CREM", "MARR", "DIV"}
 FAM_EVENTS = {"MARR", "MARB", "DIV", "ENGA", "MARC", "MARL", "MARS", "ANUL", "DIVF"}
 SKIP_ON_MERGE = {"SEX", "CHAN", "RIN", "_UID", "RFN", "AFN", "FAMS", "FAMC", "NAME"}
+NOPAR_ROLE = {"father": "father", "vader": "father", "f": "father", "mother": "mother", "moeder": "mother", "m": "mother"}
 PEDI = {"adopted": "adopted", "adoptie": "adopted", "foster": "foster", "pleeg": "foster"}
 URL_RE = re.compile(r"https?://\S+")
 
@@ -1023,6 +1051,7 @@ class Rebuild:
         c = self.cite(src, 1)
         if c and not any(l == c[1] for l in self.L(f)):
             self.L(f).extend(c)
+        reopened = [role for role, x in (("father", fa), ("mother", mo)) if x and self.nopar_drop(child, role)]
         for role, nl, x in (("father", "vader", fa), ("mother", "moeder", mo)):
             if x:
                 self.rel[(child, x)] = [
@@ -1030,7 +1059,8 @@ class Rebuild:
                     self.src_text(g(s, f"source_{role}", f"bron_{nl}") or src) or g(s, "despite", "ondanks", default=""),
                     g(s, f"why_{role}", f"waarom_{nl}", f"note_{role}", f"opmerking_{nl}", "why", "waarom", "note", "opmerking", default=""),
                     g(s, f"type_{role}", f"soort_{nl}", "type", "soort", default="")]
-        return f"parents of {self.label(child)}: " + " + ".join(self.label(x) for x in (fa, mo) if x)
+        return f"parents of {self.label(child)}: " + " + ".join(self.label(x) for x in (fa, mo) if x) + \
+            "".join(f" (closed gap for the {r} reopened)" for r in reopened)
 
     def op_status(self, s, src):
         child = self.resolve(g(s, "child", "kind"))
@@ -1191,6 +1221,34 @@ class Rebuild:
             repl += self.aka_lines(old)
         r[s0:e0] = repl
         return f"name {old} -> {new[0][7:]}"
+
+    def nopar_drop(self, child, role):
+        """Remove the _NOPAR block for this role ("father"/"mother") from the child; True when there was one."""
+        r = self.L(child)
+        for s0, e0 in reversed(blocks(r, "_NOPAR")):
+            if r[s0].split(" ", 2)[2:] == [role]:
+                del r[s0:e0]
+                return True
+        return False
+
+    def op_no_parent(self, s, src):
+        """No record names this parent, and none will: the gap is closed (`check` lists it apart, the viewer shows it).
+        GEDCOM: 1 _NOPAR father|mother, 2 _WHY <reason>, 2 SOUR. A later `parents` step for that role opens it again."""
+        child = self.resolve(g(s, "child", "kind"))
+        role = NOPAR_ROLE.get(str(g(s, "role", "rol", "parent", "ouder", default="") or "").strip().lower())
+        if not role:
+            raise RoundError("role must be father or mother (vader/moeder)")
+        reason = g(s, "reason", "reden", "why", "waarom")
+        if not reason:
+            raise RoundError("a closed gap needs a reason (reason/reden)")
+        tag = "HUSB" if role == "father" else "WIFE"
+        for f in self.fams_of(child, "FAMC"):
+            for x in self.refs_in_fam(f, tag):
+                raise RoundError(f"{self.label(child)} already has a {role} in the tree ({self.label(x)}); "
+                                 f"remove that link first with drop_link")
+        self.nopar_drop(child, role)
+        self.insert_event(child, [f"1 _NOPAR {role}"] + text_lines(2, "_WHY", reason) + self.cite(src, 2))
+        return f"no {role} on record for {self.label(child)}"
 
     def op_drop_link(self, s, src):
         child = self.resolve(g(s, "child", "kind"))
