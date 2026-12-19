@@ -11,7 +11,7 @@ description: >
   researches ancestors in open archives with a source for every link, and
   publishes an interactive family-tree viewer. Works in English and Dutch.
 metadata:
-  version: "0.9.128"
+  version: "0.9.129"
 ---
 
 # Family-tree research, hand in hand
@@ -164,10 +164,6 @@ Every story image belongs to one concrete moment in the story, and fits it in **
 **Always fill in per image**
 `titel`, `maker`, `datering`, `soort` (`foto`, `tekening`, `prent`, `schilderij`, `kaart`, `munt`, `affiche` or `krant`, from the museum record, not from the caption), `bron` (`[label, url]`) and a `bijschrift` (caption) in the user's language. The caption explains the link with the person or place, and says so when it is another place ("this is Dordrecht, not Zwijndrecht itself, but the market looked like this here too"). Zeitgeist images also get `van`/`tot`/`jaar`. Story images always get `alinea` (the paragraph they belong to, 1-based), so the clipping about boxing sits next to the paragraph about boxing.
 
-## The Tour: a narrated walk (optional)
-
-Once the tree has something to tell (a few generations, a story or two, places on the map), offer a **Tour**: per start person, a voice tells the most remarkable stories while the viewer changes by itself between Fan, Map, Family with the line drawn, Story and Descendants. It plays without Claude, in the viewer the family gets. `scripts/tour.py candidates` lists what's remarkable; you pick and write 8 to 12 short stops in `data/tour.json`; `tour.py voice` gives them a voice (ElevenLabs, paid: always say the characters and the cost and get a yes first; or the Mac's own voice, free). All of it: `references/tour.md`.
-
 ## Mysteries: where the family can help (optional)
 
 Once the research has a few real dead ends, offer a **Mysteries** page in the viewer: the 5 to 7 biggest open questions, each told in plain words, with what would settle it and what a relative could do ("Who has the family bible?"). It turns the tree into an invitation to help. Keep it in `data/mysteries.json`, update it after every round (solved ones stay, under "Solved"), and never put secrets about living people in it. Format and writing rules: `references/viewer.md`, "Mysteries".
@@ -197,7 +193,6 @@ Users may add photos, scans of records and other documents per person. They're s
 | `references/gedcom-tool.md` | Round files and `rebuild` (adding, correcting, removing wrong links, merging), check report, media |
 | `references/viewer.md` | Building data.json, publishing, updating, stories, zeitgeist |
 | `references/workshop.md` | The Workshop (Claude Code only): opening it in the side panel, `note`, `progress`, helpers, phone, online (relay) |
-| `references/tour.md` | The Tour: writing the stops, the voice (ElevenLabs or the Mac), costs, building and testing |
 | `references/folders-and-files.md` | Folder layout (English/Dutch), progress template, where scripts run |
 | `scripts/gedcom_tool.py` | `new` / `rebuild` / `add` / `check` / `media` |
 | `scripts/make_viewer_data.py` | GEDCOM (+CSV, +regions, +stories, +zeitgeist, +coordinates, +media) → data.json |
@@ -205,7 +200,6 @@ Users may add photos, scans of records and other documents per person. They're s
 | `scripts/standalone_viewer.py` | Viewer + data (+ media) in one standalone HTML file |
 | `scripts/archives.py` | Archives without a browser: Open Archives (search, show, scans), Amsterdam open data and Transkribus, SchiedamGEN, Erfgoed Leiden, Riksarkivet |
 | `scripts/live.py` | The Workshop: `serve` (local page, watches data.json), `launch`, `status`, `note`, `focus`, `progress` |
-| `scripts/tour.py` | The Tour: `candidates` (what's remarkable), `voice` (audio per stop), `voices`, `sample` |
 | `scripts/delpher.py` | Delpher newspapers: `search`, `text`, `locate` (crop with ruler) and `cut` (the clipping) |
 | `scripts/scans.py` | Local scans at true size: `strips` (page halves and strips), `crop` (one spot); tells the Workshop what is read |
 | `viewer/index.html`, `viewer/DATA-FORMAT.md` | The viewer and the data format |

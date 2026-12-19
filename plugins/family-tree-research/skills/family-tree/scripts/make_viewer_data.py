@@ -977,241 +977,6 @@ def base_map(people, coords):
 PREC_EN = {"place": "plaats", "town": "plaats", "region": "regio", "country": "land", "unknown": "onbekend"}
 
 
-# ---------------------------------------------------------------- the tour (--tour): a narrated walk per start person
-TOUR_VIEWS = {"fan": "waaier", "waaier": "waaier", "cosmos": "kosmos", "kosmos": "kosmos", "family": "familie", "familie": "familie",
-              "ancestors": "familie", "voorouders": "familie", "descendants": "nazaten", "nazaten": "nazaten", "map": "kaart", "kaart": "kaart",
-              "story": "verhaal", "verhaal": "verhaal", "list": "lijst", "lijst": "lijst", "network": "netwerk", "netwerk": "netwerk",
-              "none": "geen", "geen": "geen", "same": "geen", "zelfde": "geen"}
-TOUR_COLORS = {"line": "lijn", "lijn": "lijn", "country": "land", "land": "land", "region": "land", "regio": "land",
-               "certainty": "zekerheid", "zekerheid": "zekerheid", "line-certainty": "lijnzek", "line_certainty": "lijnzek", "lijnzek": "lijnzek"}
-
-
-def tour_hash(text):
-    """The text an audio file was made for: tour.py voice writes it, make_viewer_data compares it (stale voice = not used)."""
-    import hashlib
-    return hashlib.sha1(" ".join(str(text).split()).encode("utf-8")).hexdigest()[:12]
-
-
-TOUR_GEN_NL = ["", "ouder", "grootouder", "overgrootouder", "betovergrootouder", "oudouder", "oudgrootouder", "oudovergrootouder",
-               "oudbetovergrootouder", "stamouder", "stamgrootouder", "stamovergrootouder", "stambetovergrootouder", "edelouder",
-               "edelgrootouder", "edelovergrootouder", "edelbetovergrootouder"]  # the viewer's GEN_NL
-TOUR_PH = re.compile(r"\{(rel|Rel|start|Start)(?::\s*@?([^@}\s]+)@?)?\}")
-
-
-def tour_rel_word(g, sex, lang):
-    """Ancestor g generations up: 'overgrootvader' / 'great-grandfather'."""
-    if lang == "nl":
-        b = TOUR_GEN_NL[g] if g < len(TOUR_GEN_NL) else f"voorouder in generatie {g}"
-        return b[:-5] + ("vader" if sex == "M" else "moeder" if sex == "F" else "ouder") if b.endswith("ouder") else b
-    w = "father" if sex == "M" else "mother" if sex == "F" else "parent"
-    if g == 1: return w
-    if g == 2: return "grand" + w
-    if g == 3: return "great-grand" + w
-    if g == 4: return "great-great-grand" + w
-    n = g - 2
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')} great-grand{w}"
-
-
-def tour_start_name(people, starts, i):
-    """What the narrator calls a start person: their label, else the nickname in quotes, else the first given name."""
-    for st in starts:
-        if st["persoon"] == i and st.get("label"): return st["label"]
-    g = people[i].get("g") or people[i].get("n") or "?"
-    m = re.search(r"['\"‘“]([^'\"’”]+)['\"’”]", g)
-    return m.group(1) if m else g.split()[0]
-
-
-def tour_gen(people, start, who):
-    """Generations from start up to who through parent links (shortest), 0 = the same person, None = not an ancestor."""
-    if start == who: return 0
-    seen, row, g = {start}, [start], 0
-    while row:
-        g += 1
-        nxt = []
-        for i in row:
-            for q in (people[i].get("f"), people[i].get("m")):
-                if q is None or q < 0 or q in seen: continue
-                if q == who: return g
-                seen.add(q); nxt.append(q)
-        row = nxt
-    return None
-
-
-def tour_fill(text, lang, start, person, people, starts, idx, warn=None):
-    """Fill {start}, {rel} (the stop's person) and {rel:@I12@} for one start person. Capital first letter: {Start}, {Rel}."""
-    name = tour_start_name(people, starts, start)
-    def one(m):
-        kind, who = m.group(1), m.group(2)
-        if kind.lower() == "start":
-            out = name
-        else:
-            j = idx.get(who.strip("@")) if who else person
-            if j is None:
-                if warn is not None: warn.append(f"{{{kind}}} needs a person: give the stop a \"person\" or write {{rel:@I12@}}")
-                return m.group(0)
-            g = tour_gen(people, start, j)
-            if g == 0: out = name
-            elif g is None:
-                if warn is not None: warn.append(f"{people[j]['n']} is not an ancestor of {people[start]['n']}: {{rel}} says only \"related\"")
-                out = f"familie van {name}" if lang == "nl" else f"a relative of {name}"
-            else:
-                w = tour_rel_word(g, people[j].get("x"), lang)
-                out = f"de {w} van {name}" if lang == "nl" else f"{name}'s {w}"
-        return out[:1].upper() + out[1:] if kind[0].isupper() else out
-    return TOUR_PH.sub(one, text)
-
-
-NL_UNITS = ["", "een", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf", "dertien", "veertien",
-            "vijftien", "zestien", "zeventien", "achttien", "negentien"]
-NL_TENS = ["", "", "twintig", "dertig", "veertig", "vijftig", "zestig", "zeventig", "tachtig", "negentig"]
-# a year comes after one of these words (so "1430 voorouders" stays a number)
-NL_YEAR_BEFORE = r"(?:in|rond|omstreeks|circa|ca\.|sinds|vanaf|van|tot|tussen|en|na|voor|jaar|jaren|anno|begin|eind|midden|zomer|winter|voorjaar|najaar|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)"
-NL_YEAR = re.compile(r"((?:(?<![\w-])" + NL_YEAR_BEFORE + r"|,)\s+)(1[0-9]{3}|20[0-9]{2})(?![\w-])", re.I)  # a comma too: "in 1800, 1805 en 1900"
-
-
-def nl_number(n):
-    """0 < n < 100 in Dutch words: zeven, eenentwintig, tweeënvijftig."""
-    if n < 20: return NL_UNITS[n]
-    t, u = divmod(n, 10)
-    if not u: return NL_TENS[t]
-    w = NL_UNITS[u]
-    return w + ("ën" if w.endswith("e") else "en") + NL_TENS[t]
-
-
-def nl_year(y):
-    """How a Dutch speaker says a year: 1752 zeventien tweeënvijftig, 1800 achttienhonderd, 1805 achttienhonderd vijf, 2009 tweeduizend negen."""
-    hi, lo = divmod(y, 100)
-    if hi == 20 or hi == 10:
-        head = "tweeduizend" if hi == 20 else "duizend"
-        return head + (" " + nl_number(lo) if lo else "")
-    if not lo: return nl_number(hi) + "honderd"
-    if lo < 10: return nl_number(hi) + "honderd " + nl_number(lo)
-    return nl_number(hi) + " " + nl_number(lo)
-
-
-def tour_say(text, lang):
-    """What the voice gets: Dutch years after "in", "rond", "sinds", … written out, because voices read "1752" badly.
-    make_viewer_data and tour.py both hash this text, so changing it means a new voice."""
-    if lang != "nl": return text
-    return NL_YEAR.sub(lambda m: m.group(1) + nl_year(int(m.group(2))), text)
-
-
-def tour_audio(entry, h):
-    """The voice entry made for text hash h: a single entry, or one of the variants {hash: entry}."""
-    if not entry: return None
-    if "file" in entry: return entry if entry.get("text") == h else None
-    v = entry.get(h)
-    return v if isinstance(v, dict) and v.get("text") == h else None
-
-
-def tour_get(d, *keys, default=None):
-    for k in keys:
-        if k in d: return d[k]
-    return default
-
-
-def load_tour(path, people, starts, lang, hide_living, roots):
-    """tour.json (Dutch: rondleiding.json) -> data.json "rondleiding". Format: references/tour.md. Returns (dict or None, warnings)."""
-    with open(path, encoding="utf-8") as fh:
-        raw = json.load(fh)
-    warn = []
-    idx = {p["id"]: i for i, p in enumerate(people)}
-    def pid(v, where):
-        if v in (None, ""): return None
-        k = str(v).strip().strip("@")
-        if k in idx: return k
-        warn.append(f"{where}: person {v} is not in the tree"); return None
-    stops_in = tour_get(raw, "stops", "haltes", default={}) or {}
-    audio_in = tour_get(raw, "audio", "geluid", default={}) or {}
-    stops = {}
-    here = [os.path.dirname(os.path.abspath(path))]
-    def voice_of(o, sid, l, txt, w):
-        """Put the voice made for this very text (and its length) on o; say so when it is out of date or missing."""
-        au = (audio_in.get(sid) or {}).get(l)
-        if not au: return
-        a = tour_audio(au, tour_hash(txt))
-        if not a:
-            warn.append(f"{w} ({l}): the text changed since its voice was made: run tour.py voice again"); return
-        f = a.get("file") or a.get("bestand")
-        if not f or not any(os.path.isfile(os.path.join(d, f)) for d in roots + here):
-            warn.append(f"{w} ({l}): voice file {f} not found (looked next to the data, the media folder and the tour file)"); return
-        o.setdefault("geluid", {})[l] = f
-        if a.get("sec"): o.setdefault("duur", {})[l] = round(float(a["sec"]), 2)
-    for sid, st in stops_in.items():
-        if str(sid).startswith("_"): continue
-        w = f"tour stop \"{sid}\""
-        if not isinstance(st, dict): warn.append(f"{w}: expected an object"); continue
-        v = str(tour_get(st, "view", "weergave", default="none")).strip().lower()
-        if v not in TOUR_VIEWS: warn.append(f"{w}: unknown view \"{v}\" (fan, cosmos, family, descendants, map, story, list, network, none)"); v = "none"
-        o = {"weergave": TOUR_VIEWS[v]}
-        who = pid(tour_get(st, "person", "persoon"), w)
-        if who:
-            if hide_living and people[idx[who]].get("levend"):
-                warn.append(f"{w}: about a living person while living people are hidden: left out"); continue
-            o["persoon"] = who
-        elif o["weergave"] in ("verhaal",):
-            warn.append(f"{w}: the story view needs a person"); continue
-        c = tour_get(st, "color", "kleur")
-        if c:
-            if str(c).lower() in TOUR_COLORS: o["kleur"] = TOUR_COLORS[str(c).lower()]
-            else: warn.append(f"{w}: unknown color \"{c}\" (line, country, certainty, line-certainty)")
-        for src, dst in ((("generations", "generaties"), "generaties"), (("year", "jaar"), "jaar"), (("to", "tot"), "tot")):
-            x = tour_get(st, *src)
-            if x is not None:
-                try: o[dst] = int(x)
-                except (TypeError, ValueError): warn.append(f"{w}: \"{src[0]}\" must be a number")
-        if tour_get(st, "line", "lijn"): o["lijn"] = True
-        if tour_get(st, "by_generation", "per_generatie"): o["per_generatie"] = True
-        sp = tour_get(st, "speed", "snelheid")
-        if sp:
-            sp = {"slow": "slow", "langzaam": "slow", "normal": "norm", "norm": "norm", "normaal": "norm", "fast": "fast", "snel": "fast"}.get(str(sp).lower())
-            if sp: o["snelheid"] = sp
-            else: warn.append(f"{w}: speed is slow, normal or fast")
-        t = tour_get(st, "text", "tekst", default="")
-        t = {lang: t} if isinstance(t, str) else {k: str(x) for k, x in (t or {}).items() if k in ("en", "nl") and str(x).strip()}
-        if not t: warn.append(f"{w}: no text"); continue
-        o["tekst"] = t
-        # what the voice says, when it must differ from the caption ("zeventien tweeënvijftig" for 1752, "Sjon" for John)
-        u = tour_get(st, "spoken", "uitspraak", "speech", default=None)
-        u = ({l: u for l in t} if isinstance(u, str) else {k: str(x) for k, x in (u or {}).items() if k in t and str(x).strip()}) if u else {}
-        o["_uit"] = {l: u.get(l, t[l]) for l in t}
-        if not any(TOUR_PH.search(x) for x in list(t.values()) + list(o["_uit"].values())):
-            for l in t: voice_of(o, sid, l, tour_say(o["_uit"][l], l), w)
-        stops[sid] = o
-    tours = []
-    start_ids = {people[s["persoon"]]["id"] for s in starts}
-    for k, tr in enumerate(tour_get(raw, "tours", "rondleidingen", "tochten", default=[]) or []):
-        who = pid(tour_get(tr, "start", "startpersoon"), f"tour {k + 1}")
-        if not who: warn.append(f"tour {k + 1}: no start person"); continue
-        if who not in start_ids: warn.append(f"tour {k + 1}: {people[idx[who]]['n']} is not a start person; the tour only shows when someone picks them")
-        ids = []
-        for sid in tour_get(tr, "stops", "haltes", default=[]) or []:
-            if sid in stops: ids.append(sid)
-            elif sid not in stops_in: warn.append(f"tour {k + 1}: unknown stop \"{sid}\"")
-        if not ids: warn.append(f"tour {k + 1}: no stops"); continue
-        o = {"start": who, "stops": ids}
-        # placeholders: this tour's own text (and voice) for the stops that have them
-        si = idx[who]
-        for sid in ids:
-            st = stops[sid]
-            if not any(TOUR_PH.search(x) for x in list(st["tekst"].values()) + list(st["_uit"].values())): continue
-            pj = idx.get(st["persoon"]) if st.get("persoon") else None
-            ov, tw2 = {}, []
-            for l, txt in st["tekst"].items():
-                ov.setdefault("tekst", {})[l] = tour_fill(txt, l, si, pj, people, starts, idx, tw2)
-                voice_of(ov, sid, l, tour_say(tour_fill(st["_uit"][l], l, si, pj, people, starts, idx, tw2), l), f"tour {k + 1}, stop \"{sid}\"")
-            for x in dict.fromkeys(tw2): warn.append(f"tour {k + 1}, stop \"{sid}\": {x}")
-            for key in ("tekst", "geluid", "duur"):
-                if ov.get(key): o.setdefault(key, {})[sid] = ov[key]
-        ti = tour_get(tr, "title", "titel")
-        if ti: o["titel"] = ti
-        tours.append(o)
-    if not tours: return None, warn
-    used = {sid for t in tours for sid in t["stops"]}
-    for st in stops.values(): st.pop("_uit", None)
-    return {"stops": {k: v for k, v in stops.items() if k in used}, "tochten": tours}, warn
-
-
 # ---------------------------------------------------------------- settings file (--config)
 CONFIG_NAMES = ("family-tree.json", "stamboom.json")  # looked for in the current folder when no GEDCOM is given
 def load_mysteries(path, people, idx, hide_living):
@@ -1277,11 +1042,11 @@ CONFIG_KEYS = {  # key in the settings file (English or Dutch) -> argparse dest
     "coords": "coordinaten", "coordinaten": "coordinaten", "media_dir": "media_map", "media_map": "media_map",
     "media_max": "media_max", "media_base": "media_basis", "media_basis": "media_basis",
     "live": "live", "live_every": "live_elke", "live_elke": "live_elke",
-    "tour": "rondleiding", "rondleiding": "rondleiding",
     "mysteries": "raadsels", "raadsels": "raadsels",
 }
-CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis", "rondleiding", "raadsels"}
-CONFIG_IGNORED = ("publish", "publiceren")  # from 0.9.52 (publishing was taken out again): ignored, so old files keep working
+CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis", "raadsels"}
+CONFIG_IGNORED = ("publish", "publiceren",  # from 0.9.52 (publishing was taken out again): ignored, so old files keep working
+                  "tour", "rondleiding")  # from 0.9.129 (the Tour was taken out): ignored too
 CONFIG_ELSEWHERE = ("workshop", "werkplaats")  # read by live.py (the online Workshop), not by the build
 
 
@@ -1371,7 +1136,7 @@ def main():
     ap.add_argument("--live-every", "--live-elke", dest="live_elke", type=int, default=20,
                     help="seconds between the viewer's checks of version.json (default 20)")
     ap.add_argument("--living-years", "--levend-grens", dest="levend_grens", type=int, default=100, help="years (default 100)")
-    ap.add_argument("--tour", "--rondleiding", dest="rondleiding", help="narrated tours per start person as JSON (optional; references/tour.md)")
+    ap.add_argument("--tour", "--rondleiding", dest="rondleiding", help=argparse.SUPPRESS)  # the Tour was taken out (0.9.129): ignored
     ap.add_argument("--mysteries", "--raadsels", dest="raadsels", help="the biggest open questions, for the family, as JSON (optional; references/viewer.md, \"Mysteries\")")
     ap.add_argument("--coords", "--coordinaten", dest="coordinaten", help="coordinates per place as JSON, from geocode_places.py (optional, for the maps)")
     ap.add_argument("--media-dir", "--media-map", dest="media_map", help="copy local photos/documents into this folder (as media/<name>)")
@@ -1787,14 +1552,7 @@ def main():
             if n_mw: print(f"  {n_mw} stor{'y' if n_mw == 1 else 'ies'} with map places the text doesn't name: the viewer adds a short sentence"
                            " before those maps; name the place in the story (or give it \"alinea\" in \"plekken\") to place the map yourself")
     if a.rondleiding:
-        roots = [os.path.dirname(os.path.abspath(a.uit))] + ([os.path.dirname(os.path.abspath(a.media_map.rstrip("/")))] if a.media_map else [])
-        rd, tw = load_tour(a.rondleiding, people, starts, a.taal, a.levenden_verbergen, roots)
-        for w in tw: print(f"  warning, {w}", file=sys.stderr)
-        if rd:
-            out["rondleiding"] = rd
-            nv = sum(len(st.get("geluid", {})) for st in rd["stops"].values()) + sum(len(g) for t in rd["tochten"] for g in (t.get("geluid") or {}).values())
-            print(f"Tour: {len(rd['tochten'])} tour(s), {len(rd['stops'])} stop(s), {nv} voice file(s)"
-                  + (f", {len(tw)} warning(s) (see above)" if tw else ""))
+        print("  note: the Tour was taken out of the viewer (0.9.129); --tour is ignored", file=sys.stderr)
     if a.raadsels:
         rs, rw = load_mysteries(a.raadsels, people, idx, a.levenden_verbergen)
         for w in rw: print(f"  warning, {w}", file=sys.stderr)
