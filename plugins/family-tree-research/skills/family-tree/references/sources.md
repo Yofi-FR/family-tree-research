@@ -90,6 +90,18 @@ Delpher's website can be awkward for a script, but the KB's SRU service answers 
 - Before 1811: church registers (DTB) per denomination (Dutch Reformed, Roman Catholic, Lutheran, Mennonite…). Patronymics common until ~1811.
 - Population registers (c. 1850–1920): whole households with birth dates and places. Gold for completing families.
 
+## Researching abroad
+
+Five rules that hold everywhere outside the Netherlands:
+
+1. **Search where the records lie, under the state of that time.** Borders moved; archives stayed. Kraków was Austrian until 1918 (Galicia), Wrocław was German Breslau, Strasbourg was French, then German, then French again. Find out who ruled the place in the year you need, and look in that state's records as well as today's country's. A historical gazetteer gives the old name and the parish and registry office: Meyers Gazetteer (meyersgaz.org) for the German Empire of 1871–1918, the JewishGen Gazetteer for Central and Eastern Europe.
+2. **One person, many name forms.** Records are written in the language of the clerk: Latin in Catholic registers (Joannes, Wilhelmus), German, Polish, Russian in Cyrillic (Russian Poland 1868–1917), Swedish. Search every form, and for Eastern European names search by sound (Daitch-Mokotoff, which Steve Morse's tools and JewishGen use) rather than by spelling.
+3. **Follow the person across the border.** A soldier who fell abroad, a sailor, a seasonal worker or an emigrant left records in the other country too: a burial, a muster roll, an arrival list. Search there as well.
+4. **Find the unit, not only the man.** Military indexes usually give the regiment or the captain. Newspapers, regiment histories and war records then say where that unit fought, which the man's own record never does.
+5. **Not online is not lost.** Many church books, wills, guardianship and land records were never scanned. Write to the archive, parish or registry office in its own language (see research.md, "Source images", step 7).
+
+Paid sites (Ancestry, MyHeritage, FindMyPast, Archion, Fold3, newspapers.com) only via the user's own account (see "Sites with a login" above). They often have sales around the holidays; say so when a month would settle a lot.
+
 ## Belgium
 - **Search.arch.be** (State Archives): parish registers and civil registration, many with scans. Name search can be limited; browsing scans often goes via the user.
 - Open Archives also has Belgian sources (`country_code=be`).
@@ -98,25 +110,63 @@ Delpher's website can be awkward for a script, but the KB's SRU service answers 
 ## Germany
 - **Matricula** (data.matricula-online.eu): free scans of (mainly Catholic) church books, not searchable by name. Give the user the parish and period.
 - **Archion**: Protestant church books, paid → via the user.
+- **Arcinsys** (arcinsys.hessen.de, arcinsys.niedersachsen.de): the catalogues of the state archives of Hesse and Lower Saxony, some with scans: emigration files, court and land records, civil registers.
+- **CompGen** (Verein für Computergenealogie, compgen.de): the casualty lists of the First World War (Verlustlisten, searchable by name and home town), online village family books (Online-Ortsfamilienbücher: whole parishes reconstructed family by family) and GEDBAS (other people's trees: only a lead).
+- **Civil registration** began in 1874 in Prussia and in 1876 in the rest of the Empire; on the left bank of the Rhine already under French rule (1798). The records are at the registry office (Standesamt) or, once old enough, at the city or state archive: births after 110 years, marriages after 80, deaths after 30.
 - FamilySearch has many German indexes.
+
+## Poland
+- **Geneteka** (geneteka.genealodzy.pl): the free name index of the Polish Genealogical Society, tens of millions of baptisms, marriages and deaths, searchable per parish or per province. A "SKAN" button opens the scan when there is one.
+- **Skanoteka** (skanoteka.genealodzy.pl, formerly Metryki): the society's free scans of church and civil books, by village, not by name. It often has years Geneteka hasn't indexed yet: check both.
+- **Szukaj w Archiwach** (szukajwarchiwach.gov.pl): scans of the Polish State Archives. Also GenBaza.
+- **Three partitions, three kinds of records.** Russian Poland: civil-religious records from 1808, in Polish, from 1868 to 1917 in Russian. Prussian Poland (Posen, West Prussia, Silesia, Pomerania): German, with German civil registration from 1874. Austrian Galicia (Kraków, Rzeszów, Lviv): Latin church books; Galician records are also in Ukrainian and Austrian archives.
+
+## Austria and the Czech lands
+- **Matricula** also holds the church books of many Austrian dioceses (e.g. Vienna, Linz, St. Pölten).
+- **Porta fontium** (portafontium.eu): church books and town records of western Bohemia and the Bavarian border region, free.
+- The Czech regional archives each put their church books online for free, with their own viewer (searchable by parish, not by name).
+
+## France
+- **Archives départementales**: every département has its own site with free scans of the parish registers (before 1792) and the civil registers (from 1792), often also censuses and notarial records. Searchable by place and year; indexes vary.
+- Geneanet indexes much of it (part free). Filae is paid → via the user.
+
+## Italy
+- **Portale Antenati** (antenati.cultura.gov.it): free scans of the civil registers held by the State Archives (Napoleonic period 1809–1815, the Restoration, and from 1866 the Kingdom of Italy), partly indexed by name.
+- Before that: parish books (Latin), at the parish or the diocesan archive; FamilySearch filmed many.
 
 ## Scandinavia
 - **Sweden**: Riksarkivet (free, scans and censuses; births and marriages of Skåne, Blekinge and Halland via its open API: `scripts/archives.py riksarkivet`, see above) and ArkivDigital (paid, best scans). Household examination rolls (husförhörslängder) follow families year by year: ideal. Patronymics (-son/-dotter) until c. 1900. May be blocked; then via the user.
 - **Norway**: Digitalarkivet (free, well searchable, censuses 1801/1865/1875/1900/1910).
-- **Denmark**: Danish Family Search (censuses), Arkivalieronline/Sa.dk (church books, scans).
+- **Denmark**: Danish Family Search (censuses), Arkivalieronline/Sa.dk (church books, scans). The Danish National Archives (Rigsarkivet) also hold military records of foreigners who served or died in Denmark.
 
 ## UK and Ireland
 - FreeBMD (index of births/marriages/deaths 1837+), FreeREG (parish registers), FreeCEN (censuses). Free.
 - GRO (General Register Office) indexes: free account; certificates cost money.
+- **FindMyPast**: the strongest paid site for England, Wales, Scotland and Ireland (parish records, censuses, the British Newspaper Archive) → via the user.
+- **Wales**: the National Library of Wales has Welsh Newspapers Online (free) and the wills proved in the Welsh church courts before 1858. Wills of England and Wales after 1858: the government's probate search (gov.uk).
+- Scotland: ScotlandsPeople (paid per image).
 - Ireland: irishgenealogy.ie (civil and church records, free), National Archives of Ireland census 1901/1911.
 
 ## United States and Canada
-- FamilySearch (free account), FindAGrave (graves, often with relatives), censuses 1850–1950 (free on FamilySearch; the 1950 census also on archives.gov).
-- Canada: Library and Archives Canada (censuses), provincial vital records.
+- FamilySearch (free account), FindAGrave and BillionGraves (graves, often with relatives), censuses 1850–1950 (free on FamilySearch; the 1950 census also on archives.gov).
+- **Newspapers**: Chronicling America (Library of Congress, free, up to 1963), newspapers.com (paid). Arrivals of ships, obituaries, court news.
+- **State archives and county courthouses**: wills, orphans' court and guardianship records, land deeds, naturalisations. Much is not online; a county clerk sends copies by mail for a small fee. Find the address and write the request (rule 5 above).
+- **Military**: Fold3 (paid: service records, pensions). For the Revolutionary War, find the company and its captain first (rule 4). Civil War: three kinds of records: the compiled service record, the pension file (often the richest: marriage, children, addresses) and the veterans' organisations (e.g. the Grand Army of the Republic). Pension and service files are at the National Archives (NARA).
+- **Maps of houses**: Sanborn fire insurance maps (c. 1867–1970, Library of Congress and many university libraries) show the shape and material of each building on a street.
+- Canada: Library and Archives Canada (censuses, passenger lists), provincial vital records.
+
+## Emigrants and ships
+- **Ellis Island** (New York, 1892–1924): the Statue of Liberty–Ellis Island Foundation's search (free account), and Steve Morse's One-Step tools (stevemorse.org), which search the same lists by sound and by town, so misspelt names still turn up. Before 1892: Castle Garden (1855–1890).
+- **Departure lists**: Hamburg (1850–1934, Hamburg State Archives, on Ancestry), Rotterdam (Holland America Line, Stadsarchief Rotterdam: `archives.py oa … --archive srt`), Antwerp (Red Star Line). Most Bremen lists are lost.
+- A manifest from about 1900 often names the home town, the person met at arrival, sometimes the money and luggage carried; anything unusual at arrival (a night in detention, a hospital stay) can have its own record.
+- **The ship itself**: a photo of the ship is often on Wikimedia Commons or a maritime museum's site; it belongs in the story.
 
 ## Other
 - Indonesia / Dutch East Indies: Open Archives and Delpher (East Indies newspapers); the CBG has an East Indies collection.
 - Suriname/Dutch Caribbean: Open Archives (`country_code=sr`), Nationaal Archief (slave registers, emancipation registers 1863).
+- **Jewish families**: JewishGen (free account): indexes, the gazetteer, burial registers and town groups for Central and Eastern Europe.
+- **Latin America**: FamilySearch holds very large collections of Catholic parish and civil records (Mexico, Argentina, Brazil and others), mostly as scans, some indexed. Where a line stops, a FamilySearch centre or the parish itself is the next step.
+- **Elsewhere outside Europe**: free records are scarce. Ask early which papers the family still has (passports, naturalisation papers, letters, family registers such as Chinese jiapu or Japanese koseki copies) and where the parents or grandparents were born; FamilySearch has collections for many countries, and the country's own embassy or archive is often the way in.
 
 ## Images
 
