@@ -48,6 +48,8 @@ You can also watch on your phone, over your own Wi-Fi:
 
 A great-great-grandparent, or a bug? [Open an issue](https://github.com/chriswaalberg/family-tree-research/issues). I'd love to hear both.
 
+**Want to help?** Pull requests are very welcome, especially connectors for archives in other countries (Poland, Germany, the UK, the US). Small fixes to the texts or the viewer are welcome too.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
