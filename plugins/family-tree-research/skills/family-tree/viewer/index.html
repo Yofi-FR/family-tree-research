@@ -1144,7 +1144,7 @@ function ctLinkHtml(i,child,o){if(child==null||child<0)return "";const c=certOf(
   return `<div class="ct"><b style="color:${CERT[c[0]]||"#7a7068"}">${slEsc(certLabel(c[0]))}</b>${_t("relWith",{name:slEsc(short(P[child]))})}${ad?`<br><b style="color:#9c7633">♥ ${slEsc(_t("vh_adopt_par",Object.assign({child:vhFn(P[child])},vhPro(p))))}</b>`:""}${(w=>w?(/^<div/.test(w)?w:"<br>"+w):"")(certWhy(c))}</div>`}
 function certBlock(i,child,o){o=o||{};return (o.line===false?"":lcHtml(i))+ctLinkHtml(i,child,o)+npHtml(i)}
 /* closed gaps: no record names this parent and none will (gedcom_tool.py no_parent -> data.json "geen": {f|m: [reason, source]}) */
-function npOf(i,s){const g=i>=0&&P[i]&&P[i].geen;return g&&Array.isArray(g[s])?g[s]:null}
+function npOf(i,s){const g=i>=0&&P[i]&&P[i].geen;return g&&Array.isArray(g[s])&&!(P[i][s]>=0)?g[s]:null} /* a parent in the tree after all wins */
 function npHtml(i){return ["f","m"].map(s=>{const n=npOf(i,s);return n?`<div class="ct np"><b>${_t(s==="f"?"np_f_h":"np_m_h")}</b>${n[0]?" "+slEsc(n[0]):""}${n[1]?`<br>${_t("np_src")} ${slLink(n[1])}`:""}</div>`:""}).join("")}
 /* totals: links by status (all parent links), people by the certainty of their line to the root, and the weakest links that pull most people */
 function lcNum(n){return n?` <b class="lc-n">${Number(n).toLocaleString(LANG==="nl"?"nl-NL":"en-GB")}</b>`:""}

@@ -1213,6 +1213,7 @@ def main():
         bs = sources_of(r, srcs)
         if bs: p["bronnen"] = bs
         np_ = nopar_of(r, srcs)
+        np_ = {k: v for k, v in np_.items() if p[k] < 0}  # a parent in the tree after all wins over a closed gap
         if np_: p["geen"] = np_
         st = stamp_of(r, ("_CREA",))
         if st: p["toegevoegd"] = st
