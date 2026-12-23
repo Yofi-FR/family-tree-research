@@ -6,6 +6,7 @@ One line per version from 0.9.38 on; older versions are in the git history (`git
 
 - `archives.py oa scans`/`oa show` also find scans from Erfgoed Leiden (IIIF image service) and SchiedamGEN (direct scan links) through Open Archives; before, those records said "0 scans". sources.md updated.
 - `archives.py` (`oa scans`, `saa`) fetches Memorix scans through IIIF at up to 5000 px instead of the 1920×1080 thumbnail (falls back to it): Amsterdam, Brabant (BHIC) and Gouda church-book scans came in at 1080 px high, too small to read old handwriting or crop one entry from.
+- Photos and documents: a scan can carry its transcription (`transcript` column in `media.csv`, text or a `.txt` file). Opened large, the text stands next to the image, under it on a phone, and can be hidden.
 
 - **0.9.114** — Person cards get "Show in the tree" for anyone Family can show from the current start person (an ancestor, or a brother or sister of one, like a great-aunt) who isn't on screen there: it opens that branch and the row of brothers and sisters, without making them the start person.
 - **0.9.113** — Live: the view only moves when you chose Follow live. Without it, an update no longer opens Family branches or glides to newcomers by itself; the note and the marks say what changed. (Follow live itself stays off until you turn it on; the choice is remembered per browser.)
