@@ -4,6 +4,7 @@ One line per version from 0.9.38 on; older versions are in the git history (`git
 
 ## Unreleased (goes into the next version)
 
+- sources.md: the France section is now a real guide (departmental archives, decennial tables, INSEE deaths file, Grand Mémorial, Republican calendar, military records of the two World Wars, what is open when, how to ask town halls, archives and local genealogical societies for what isn't online, how not to get blocked).
 - `archives.py oa scans`/`oa show` also find scans from Erfgoed Leiden (IIIF image service) and SchiedamGEN (direct scan links) through Open Archives; before, those records said "0 scans". sources.md updated.
 - `archives.py` (`oa scans`, `saa`) fetches Memorix scans through IIIF at up to 5000 px instead of the 1920×1080 thumbnail (falls back to it): Amsterdam, Brabant (BHIC) and Gouda church-book scans came in at 1080 px high, too small to read old handwriting or crop one entry from.
 
